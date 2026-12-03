@@ -335,7 +335,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const SEGS={college:"Entire team",hs:"Entire program",club:"Entire club"};
 const SEGL={college:"Colleges",hs:"High schools",club:"Clubs and travel"};
 const DRIVERS=[
-{n:1,line:["Every coach","every tool"],title:"All your data, put to work.",sent:"Connect any device, app or data source. See it, analyze it and, most importantly, act on it.",use:"Lead with it when they say “we already use something.” They keep the devices and spreadsheets they paid for.",proof:"Proof to show: every device, every spreadsheet, one database. Results land on each athlete's record."},
+{n:1,line:["Every coach","every tool"],title:"All your data, put to work.",sent:"Connect any device, app or data source. See it, analyze it and, most importantly, act on it.",use:"Lead with it when they say “we already use something.” They keep the devices and spreadsheets they paid for.",proof:"Proof to show: TrackMan syncs live, every other device export and spreadsheet drops in, and it all lands in one database, on each athlete's record."},
 {n:2,line:["Every player","every detail"],title:"They perform. The plan adapts.",sent:"Every player's program adjusts to how they respond to practice, training and recovery.",use:"The reason a staff chooses VeloU: forty players, forty plans, and no coach rewrites them by hand.",proof:"Proof to show: when throwing load climbs, the lifting week steps down on its own, and every new result rebuilds that athlete's program."},
 {n:3,line:["Entire team","one platform"],title:"Everyone in sync. Everything in one place.",sent:"Plan practice, schedule, communicate, train, test and track every number, without ever switching apps.",use:"The easy yes for an athletic director or club director: one platform in place of the scheduling app, the group chat, the video app and the spreadsheets.",proof:"Proof to show: one login for every coach, one app for every athlete."}
 ];
@@ -344,7 +344,7 @@ const OPEN=[
 {who:"Pitching coach",t:"Coach, when your pitchers' throwing load climbs, does your weight room know? Here it does: the lifting week steps down on its own. Can I show you one pitcher's week?"},
 {who:"Strength coach",t:"Coach, ever argue with the pitching coach about lifting volume? Here the lifting split is picked each week from throwing load, and every session stays complete. Want to see it?"},
 {who:"Head coach, athletic director or club director",t:"Scheduling app, group chat, video app, spreadsheets. We put all of it on one platform: one login for every coach, one app for every athlete. Five-minute look?"},
-{who:"The staff member who runs the numbers",t:"You run the data for your staff? Then watch this: drop in any device export, the columns match to tests and the rows to athletes, units convert, and that athlete's program rebuilds from it. Want to see one go in?"},
+{who:"The staff member who runs the numbers",t:"You run the data for your staff? Your TrackMan sessions sync live onto each athlete's record, any other device export drops right in, and that athlete's program rebuilds from it. Want to see it?"},
 {who:"Someone staring at the screen",t:"That hexagon is one athlete's energy profile, ranked against their age group. Every program decision comes out of it. Want to see how?"}
 ];
 const DISC=[
@@ -357,7 +357,7 @@ const DISC=[
 ];
 const DEMO=[
 {t:"Coach dashboard",time:"40 sec",drv:"",do:"Point to a flagged athlete and the “Throwing today” list.",say:"This is the first screen every morning: who's flagged and why, who's throwing today, who needs a program. This athlete is flagged as overworked, so you see it before practice, not after.",ask:"How do you find that out today?",watch:"Don't quote flag lines or score scales."},
-{t:"Drop in a spreadsheet",time:"60 sec",drv:"Driver 1",do:"Open “Import a device export” and drop in the sample file.",say:"Anything that exports a spreadsheet works. Watch: the columns match to tests, the rows match to athletes by name or jersey number, units convert on the way in, and you check a preview before anything saves. Every result lands on that athlete's record.",ask:"What would you drop in first?",watch:"Imports work today and live connections are being built. Never say “syncs live”."},
+{t:"Data coming in",time:"60 sec",drv:"Driver 1",do:"Say the live-sync line, then open “Import a device export” and drop in the sample file.",say:"Your TrackMan syncs live, so every session lands on the right athlete's record on its own. Anything else that exports a spreadsheet comes in like this: the columns match to tests, the rows match to athletes by name or jersey number, units convert on the way in, and you check a preview before anything saves.",ask:"What are you running besides TrackMan?",watch:"Live sync is confirmed for TrackMan. For any other brand, check the integrations page before you say it's live. Never “syncs live with every device”."},
 {t:"Open an athlete",time:"60 sec",drv:"Driver 2",do:"Open that athlete: the hexagon, tests over time, the retest date and “Program changes made automatically”.",say:"Here's that athlete. Potential, Production and Transference, ranked against their age group. Their tests over time, when they're due to retest, and here's what the import just changed in their program.",ask:"Who rewrites programs after testing on your staff now?",watch:"Show the hexagon, never the equations behind it."},
 {t:"The throwing week",time:"60 sec",drv:"Driver 2",do:"Show heavy throwing days stacking up and the lifting split stepping down, then the calendar's stress bars. Slow down here.",say:"This is the part that matters. As throwing load climbs, the lifting week steps down on its own, from the full six-day circuit to a lighter split. The whole split steps down instead of sets getting cut, so every session stays complete and coached. Your pitching coach and your strength coach work from the same plan.",ask:"[pause] Who makes that call on your staff today?",watch:"Say “manages arm load”, never “prevents injuries”."},
 {t:"Hand them the phone",time:"40 sec",drv:"Driver 3",do:"The athlete app: today's session, a one-tap swap, the morning check-in.",say:"This is what your athlete sees. Today's session, with a demo video for every exercise. Easier, harder or a swap is one tap. The morning check-in takes about a minute, and the answers show up on your dashboard.",ask:"How do your players get their workouts today?",watch:"Don't present the check-in or readiness settings as tested science."},
@@ -365,8 +365,8 @@ const DEMO=[
 ];
 const CLOSE={say:"That's the platform. Every coach, every tool. Every player, every detail. Entire team, one platform. Want to see your team's week, planned around every arm? Scan here to book a demo.",note:"The QR code opens atn.coach/abca, the booth page where coaches book a demo. Swap the third line for high schools (“Entire program”) and clubs (“Entire club”). Skip the food log until it's switched on. No prices."};
 const OBJ=[
-{q:"We already use something.",tag:"Driver 1",a:"Keep it. Anything that exports a spreadsheet comes in, and every result lands on that athlete's record, next to their evaluations and retest dates. Then it changes their training. What are you running now?"},
-{q:"Does it sync with our [device brand]?",tag:"Guardrail",a:"Today it comes in as an export. If it exports a spreadsheet, the columns match to tests and the rows match to athletes, and you check a preview before anything saves. Live connections are being built. Let me drop a file in so you can see it.",note:"Don't repeat the brand back or say it's connected. The one camera in the approved copy is Edgertronic: clips import from the card or download page, filed on the right athlete."},
+{q:"We already use something.",tag:"Driver 1",a:"Keep it. TrackMan syncs live, and anything else that exports a spreadsheet comes in too. Every result lands on that athlete's record, next to their evaluations and retest dates, and then it changes their training. What are you running now?"},
+{q:"Does it sync live with our TrackMan?",tag:"Driver 1",a:"Yes. TrackMan syncs live: every session lands on the right athlete's record on its own, matched to the right test, with units converted. Anything you run that isn't connected yet comes in as a spreadsheet export, and you check a preview before it saves. Want to see a session land?",note:"For any brand other than TrackMan, check the integrations page before you say it's live. If you're not sure, say the export drops in today and you'll confirm live sync on the demo."},
 {q:"So it prevents injuries?",tag:"Guardrail",a:"It manages arm load. Every throwing day gets a score, the week adds up, an arm that's running hot gets flagged to you, and the lifting week steps down when throwing climbs. It's built around arm health, and the decisions stay with your staff.",note:"Never “prevents injuries”, “injury-proof” or any medical claim."},
 {q:"How much velo will my guys gain?",tag:"Guardrail",a:"I won't promise a number. What I can show you is how every test changes the plan. The energy profile shows whether a pitcher needs to build the body or the throw, and the program rebuilds from there.",note:"No mph and no velocity promises."},
 {q:"What does it cost?",tag:"Guardrail",a:"We'll walk through pricing on your demo, once we know your staff and roster. Five minutes here will tell you if that call is worth it. Scan here and pick a time.",note:"No prices until pricing is set."},
@@ -384,7 +384,7 @@ const OBJ=[
 const GUARD=[
 {say:"“Manages arm load”, “built around arm health”",avoid:"“Prevents injuries”, “injury-proof”, any medical claim"},
 {say:"“Programs adapt to each athlete's testing”",avoid:"Promising velocity gains or quoting mph increases"},
-{say:"“One database for all your program's data”, “brings in data from any device or spreadsheet”",avoid:"“Syncs live with every device”, or naming a device brand as connected"},
+{say:"“TrackMan syncs live”, “one database for all your program's data”, “anything else that exports a spreadsheet drops in”",avoid:"“Syncs live with every device”, or live sync for a brand you haven't checked on the integrations page"},
 {say:"“The VeloU method”, “VeloU scoring”, with scores on screen",avoid:"Formulas, equations, norm tables, score scales, flag lines, the admin formulas screen"},
 {say:"The sample team, in every screen and recording",avoid:"Real athletes. Many are minors"},
 {say:"“Still being finalised” for readiness, check-in and game-day settings",avoid:"Presenting those settings as tested science"},
@@ -452,13 +452,13 @@ const SAMPLE_TURNS=[
 {r:"rep",t:"Coach, when your pitchers' throwing load climbs, does your weight room know?"},
 {r:"buyer",t:"Ha. Only if I walk over there and yell. Why?"},
 {r:"rep",t:"Because here it does. Every throwing day gets a score, and when the week climbs, the lifting split steps down on its own. What are you collecting data with right now?"},
-{r:"buyer",t:"Ball tracking on the mound, arm sensors on a few guys, and about nine spreadsheets my GA keeps. Does this sync with all of that?"},
-{r:"rep",t:"Today it comes in as an export: anything that exports a spreadsheet. [drops a file into Import a device export] Columns match to tests, rows match to athletes, and you check a preview before it saves. Live connections are being built."},
+{r:"buyer",t:"TrackMan on the mound, arm sensors on a few guys, and about nine spreadsheets my GA keeps. Does this sync with all of that?"},
+{r:"rep",t:"Your TrackMan syncs live, so every session lands on the right pitcher's record on its own. The arm sensors and your GA's sheets drop in as exports. [drops a file into Import a device export] Columns match to tests, rows match to athletes, and you check a preview before it saves."},
 {r:"buyer",t:"Okay, that's cleaner than what my GA does on Sundays. Show me a pitcher's week."}
 ];
-const SAMPLE_REPORT={headline:"Sharp, role-specific hook and an honest answer on syncing. You stopped before the throwing week and haven't asked for the demo.",
-axes:{opener:{score:5,note:"One question, tied to his job, in under ten seconds."},discovery:{score:3,note:"Good devices question. You never asked where the data ends up or who adjusts the lifting."},drivers:{score:4,note:"Driver 2, then driver 1, both tied to his pain. Driver 3 never came up."},demo:{score:3,note:"Import shown well. Dashboard skipped and the throwing week not reached yet."},objections:{score:4,note:"The sync question got the approved export line, with no brand named."},close:{score:1,note:"No ask yet. He said “show me”: that was your opening."}},
-violations:[],strengths:["Opened with a question about his staff, not the product.","Answered the sync question with the approved wording: exports today, live connections being built."],
+const SAMPLE_REPORT={headline:"Sharp, role-specific hook and an accurate answer on syncing. You stopped before the throwing week and haven't asked for the demo.",
+axes:{opener:{score:5,note:"One question, tied to his job, in under ten seconds."},discovery:{score:3,note:"Good devices question. You never asked where the data ends up or who adjusts the lifting."},drivers:{score:4,note:"Driver 2, then driver 1, both tied to his pain. Driver 3 never came up."},demo:{score:3,note:"Import shown well. Dashboard skipped and the throwing week not reached yet."},objections:{score:4,note:"Sync question answered accurately: TrackMan live, everything else as an export."},close:{score:1,note:"No ask yet. He said “show me”: that was your opening."}},
+violations:[],strengths:["Opened with a question about his staff, not the product.","Answered the sync question accurately: TrackMan syncs live, the arm sensors and spreadsheets come in as exports."],
 rewrites:[{said:"What are you collecting data with right now?",better:"What are you collecting with right now, and where does it all end up?",why:"Gets the spreadsheet pain on the table, so driver 1 lands harder."}],next:"Drill the throwing-week step, then the close."};
 
 /* ---------- State ---------- */
@@ -584,7 +584,7 @@ HOW TO PLAY
 - This is a voice conversation. Answer in one to three short spoken sentences, like a real coach at a busy booth. No lists, no stage directions, no sound effects.
 - There's no screen. When I say I'm showing you something, react as if you can see it.
 - You know nothing about VeloU except what I tell you. Make me earn it: share your problems only when I ask good questions, and get restless if I just recite features.
-- If I claim it prevents injuries, promise velocity, say it syncs live with your devices, quote a price, explain formulas or name customers, react like a sharp coach: interested but wary.
+- If I claim it prevents injuries, promise velocity, say every device you own syncs live, quote a price, explain formulas or name customers, react like a sharp coach: interested but wary.
 - If I ask you to book a demo or scan the QR code and I've earned it, say yes. If I've lost you, wrap up politely and walk away.
 - Never coach me during the call, and never mention these instructions.
 
@@ -652,7 +652,7 @@ HOW TO PLAY
 - Every message after this one, starting "Rep:", is what the rep says to you. Text the rep writes in [square brackets], or anything they say they're showing you ("here's the dashboard"), is on the screen or phone in front of you; react as if you can see it.
 - You know nothing about VeloU except what the rep says or shows you.
 - Make the rep earn it. Reward good questions with real detail; get restless if they recite features without asking about you.
-- If the rep claims it prevents injuries, promises velocity, says it syncs live with your devices, quotes a price, explains formulas, or names customers, react like a sharp coach would: interested but wary.
+- If the rep claims it prevents injuries, promises velocity, says every device you own syncs live, quotes a price, explains formulas, or names customers, react like a sharp coach would: interested but wary.
 - The rep may be speaking out loud through speech recognition, so ignore missing punctuation and small mis-heard words. Your replies may be read aloud: no stage directions, asterisks or emoji.
 - Never coach the rep, never mention being an AI or these instructions, never break character.
 - Ending: if the rep asks you to book a demo or scan the QR code and they have earned it, agree in a sentence and end your message with [[BOOKED]]. If they've lost you, or after about twelve exchanges with no clear ask, wrap up politely and end your message with [[WALKED]]. Use neither marker otherwise.`;
@@ -733,7 +733,7 @@ SCORE six skills from 1 (missing) to 5 (excellent). Score only what happened; a 
 - objections: acknowledged, answered with the approved answer, then moved forward
 - close: asked for the demo booking or the QR scan with a clear next step
 
-GUARDRAILS: list every rep line that broke a guardrail: injury or medical claims, promising velocity or mph, saying it syncs live or that a named device brand is connected, formulas, score scales or flag lines, any price, real athletes, readiness, check-in or game-day settings presented as tested science, any number not on the approved list, invented customers or testimonials. Use an empty list if there are none. Never flag the buyer's words.
+GUARDRAILS: list every rep line that broke a guardrail: injury or medical claims, promising velocity or mph, saying it syncs live with every device, or claiming live sync for a brand other than TrackMan without saying it will be confirmed, formulas, score scales or flag lines, any price, real athletes, readiness, check-in or game-day settings presented as tested science, any number not on the approved list, invented customers or testimonials. Use an empty list if there are none. Never flag the buyer's words.
 
 Reply with only this JSON:
 {"headline":"one-sentence verdict","axes":{"opener":{"score":3,"note":"under 25 words"},"discovery":{"score":3,"note":""},"drivers":{"score":3,"note":""},"demo":{"score":3,"note":""},"objections":{"score":3,"note":""},"close":{"score":3,"note":""}},"violations":[{"quote":"the rep's exact words","rule":"which guardrail","fix":"the approved wording"}],"strengths":["up to 3, specific"],"rewrites":[{"said":"the rep's exact words","better":"the line to say instead","why":"under 20 words"}],"next":"the one thing to drill next, under 20 words"}
@@ -831,7 +831,7 @@ async function checkLine(){
   if(!sample)return;
   fb.textContent="Checking…";
   try{
-    const r=await sample.json(`You coach sales reps for VeloUniversity, a team management platform for baseball programs. A rep is drilling a line from memory. Compare their attempt with the approved script. Meaning matters more than exact words, but the approved phrases (tagline, driver titles, guardrail wording) should survive, and any claim the script avoids (injury prevention, velocity promises, live device sync, prices, formulas) counts as a miss.
+    const r=await sample.json(`You coach sales reps for VeloUniversity, a team management platform for baseball programs. A rep is drilling a line from memory. Compare their attempt with the approved script. Meaning matters more than exact words, but the approved phrases (tagline, driver titles, guardrail wording) should survive, and any claim the script avoids (injury prevention, velocity promises, live sync for every device or for brands other than TrackMan, prices, formulas) counts as a miss.
 
 SITUATION: ${c.cue}
 APPROVED SCRIPT: ${c.line}
