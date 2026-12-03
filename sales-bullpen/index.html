@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeloU Sales Bullpen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: coach-to-coach booth training, direct and confident
+   IDEA    a bullpen session for reps: pick a hitter, throw your pitch, get the chart afterwards
+   PICTURE the live roleplay, with the scorecard drawn as the VeloU energy-profile hexagon beside it
+   COLOUR  app black #09090A ground, panel #111113, off-white ink, VeloU red #E10600 the one accent; green and amber only as status
+   TYPE    Archivo condensed heavy capitals for headlines, Archivo regular for text
+   LAYOUT  laptop: roleplay left, scorecard right; under 900px setup, chat, then scorecard */
+:root{color-scheme:dark;--bg:#09090A;--panel:#111113;--p2:#18181B;--line:#2A2A30;--line2:#3A3A42;--ink:#F2F2F3;--mute:#A3A3AB;--red:#E10600;--redt:#FF6B61;--green:#2FD08A;--amber:#FFB020}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:72%;font-weight:850;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,48px)}
+h2{font-size:clamp(26px,2.8vw,34px)}
+h3{font-size:19px}
+p{margin:0 0 .6em}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;min-height:64px;padding-top:8px;padding-bottom:8px}
+.mark{display:flex;align-items:baseline;gap:10px;color:var(--ink);text-decoration:none}
+.mark b{font-weight:900;font-size:30px;line-height:1;font-stretch:72%}
+.mark b i{font-style:normal;color:var(--red)}
+.mark span{font-weight:650;font-size:15px;color:var(--mute)}
+nav{display:flex;gap:2px;margin-left:auto}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:650}
+nav a:hover{color:var(--ink);background:var(--p2)}
+nav a[aria-current=page]{color:var(--ink);background:var(--p2);box-shadow:inset 0 -3px 0 var(--red)}
+.view{display:none;padding-top:clamp(20px,3vw,36px);padding-bottom:72px}
+.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.pad{padding:clamp(16px,2vw,24px)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--p2);font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:#55555e}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#c40500}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:14px;color:var(--mute)}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;margin-bottom:20px}
+.ph p{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.notice{border:1px solid rgba(255,176,32,.4);background:rgba(255,176,32,.08);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--mute);font-weight:650}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prac{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.setup{padding:14px;display:grid;gap:12px}
+.setup.locked .pgrid,.setup.locked #diff{opacity:.45;pointer-events:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+.pbtn{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:60px}
+.pbtn:hover{border-color:var(--line2)}
+.pbtn[aria-pressed=true]{border-color:var(--red);background:#1c0908}
+.pbtn b{display:block;font-size:15px;line-height:1.2}
+.pbtn small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.hexav{flex:none}
+.hexav polygon{fill:var(--p2);stroke:var(--red);stroke-width:2}
+.hexav text{fill:var(--ink);font:800 14px Archivo;font-stretch:80%}
+.switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--mute);font-weight:650;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--red)}
+.arena{margin-top:14px;display:flex;flex-direction:column}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pc{color:var(--mute);font-weight:650;white-space:nowrap}
+.pc b{color:var(--ink);font-variant-numeric:tabular-nums}
+.log{height:clamp(320px,50vh,560px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.scene{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;color:var(--mute);font-size:15px}
+.scene b{color:var(--ink)}
+.msg{display:flex;gap:10px;max-width:90%;align-items:flex-start}
+.msg .tx{padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.buyer .tx{background:var(--p2);border-top-left-radius:4px}
+.msg.rep{align-self:flex-end}
+.msg.rep .who{text-align:right}
+.msg.rep .tx{background:#2a1110;border:1px solid #4d1814;border-top-right-radius:4px}
+.who{font-size:13px;color:var(--mute);margin-bottom:2px;font-weight:600}
+.act{color:var(--redt);font-style:italic}
+.endnote{align-self:center;text-align:center;font-weight:700;padding:8px 14px;border-radius:99px;font-size:15px}
+.endnote.ok{background:rgba(47,208,138,.14);color:var(--green)}
+.endnote.warn{background:rgba(255,176,32,.14);color:var(--amber)}
+.comp{border-top:1px solid var(--line);padding:12px;display:grid;gap:6px}
+.cin{display:flex;gap:8px;align-items:flex-end}
+textarea{width:100%;min-height:48px;max-height:200px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font-size:16px;line-height:1.4}
+textarea:disabled{opacity:.5}
+.mic{width:48px;min-height:48px;padding:0;flex:none}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.live{font-size:14px;color:var(--mute);font-style:italic}
+.status{font-size:15px;color:var(--amber);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.score{padding:18px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
+.sch{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.meta{font-size:14px;color:var(--mute)}
+.sctop{display:flex;gap:16px;align-items:center;margin-top:12px}
+.big{flex:none;font-weight:900;font-size:clamp(60px,7vw,84px);line-height:.85;font-stretch:72%;font-variant-numeric:tabular-nums}
+.big small{display:block;font-size:13px;font-weight:600;color:var(--mute);font-stretch:100%;margin-top:6px}
+.headline{font-size:16px;margin:8px 0 0}
+.chip{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.ok{background:rgba(47,208,138,.14);color:var(--green)}
+.chip.warn{background:rgba(255,176,32,.14);color:var(--amber)}
+.chip.mute{background:var(--p2);color:var(--mute)}
+.chip.red{background:rgba(225,6,0,.16);color:var(--redt)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#hex .ring{fill:none;stroke:var(--line);stroke-width:1}
+#hex .ring.outer{stroke:var(--line2);fill:rgba(255,255,255,.02)}
+#hex .spoke{stroke:var(--line)}
+#hex .fill polygon{fill:rgba(225,6,0,.3);stroke:var(--red);stroke-width:2.5;stroke-linejoin:round}
+#hex .dot{fill:var(--red);stroke:var(--panel);stroke-width:2}
+#hex .lab{font:650 14px Archivo;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+#hex .sv{fill:var(--redt);font-weight:850}
+#hex .anim{animation:grow .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{transform:scale(.12);opacity:0}}
+@media(prefers-reduced-motion:reduce){#hex .anim{animation:none}}
+.busy{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-top:12px}
+.ax{display:grid;grid-template-columns:7em auto minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.ax p{margin:0;color:var(--mute);font-size:14px}
+.pips{display:inline-flex;gap:3px;white-space:nowrap}
+.pips i{width:10px;height:11px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#34343b}
+.pips i.f{background:var(--red)}
+.blk{margin-top:18px}
+.blk h3{font-size:18px;margin-bottom:8px}
+.blk ul{margin:0;padding-left:20px}
+.blk li{margin-bottom:4px}
+.flag{border:1px solid rgba(255,176,32,.4);background:rgba(255,176,32,.07);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:15px}
+.flag .q,.rw .said{color:var(--mute)}
+.okline{color:var(--green);font-weight:650;margin:0}
+.rw{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:15px}
+.rw .better{font-weight:650;margin:4px 0}
+.rw .why{font-size:14px;color:var(--mute)}
+.tagbox{padding-bottom:8px}
+.tagline{font-weight:900;font-size:clamp(22px,6.4vw,80px);line-height:1;font-stretch:70%;text-transform:uppercase;letter-spacing:-.01em}
+.tagline div{white-space:nowrap}
+.bar{display:inline-block;width:.085em;height:.66em;background:var(--red);margin:0 .22em;vertical-align:0}
+.tagfoot{margin-top:16px;gap:10px 14px}
+.snav{display:flex;gap:6px;overflow-x:auto;padding:12px 0;margin-top:18px;border-block:1px solid var(--line);background:var(--bg)}
+.snav button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--mute);font-weight:650}
+.snav button:hover{color:var(--ink)}
+.sec{padding-top:40px}
+.sec>h2{margin-bottom:8px}
+.lede{color:var(--mute);max-width:70ch;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.say{padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.say q{display:block;quotes:none;font-size:17px;line-height:1.5}
+.lbl{font-size:14px;color:var(--mute);font-weight:650;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.copy{min-height:44px;padding:0 12px;border:1px solid var(--line2);background:transparent;border-radius:8px;font-size:14px;color:var(--mute);flex:none}
+.copy:hover{color:var(--ink)}
+.drv{padding:18px;display:flex;flex-direction:column;gap:10px}
+.drv .tl{font-weight:900;font-size:22px;font-stretch:72%;text-transform:uppercase;color:var(--mute)}
+.drv h3{font-size:clamp(24px,2.4vw,30px)}
+.drv .sent{font-size:17px;margin:0}
+.drv .use,.drv .proof{font-size:15px;color:var(--mute);margin:0}
+.drv .row{margin-top:auto}
+.dq{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:center;padding:12px 16px}
+.dq q{flex:1 1 16em}
+.dq q{quotes:none;font-size:17px}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
+.hexn{width:44px;height:50px;display:grid;place-items:center;background:var(--red);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-weight:900;font-size:22px;font-stretch:72%;color:#fff}
+.sthead{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.sthead h3{font-size:24px}
+.kv{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px 14px;margin:12px 0 0}
+.kv dt{color:var(--mute);font-size:14px;font-weight:750;padding-top:3px}
+.kv dd{margin:0}
+.kv dd.say{padding:10px 14px}
+.obj q{font-weight:750;font-size:18px}
+.obj .note{font-size:14px;color:var(--amber);margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:750;padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.say-c{color:var(--green)}
+td.avoid-c{color:#FF9C94}
+.scroll{overflow-x:auto}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:14px 0}
+.figs div{border-top:2px solid var(--line2);padding-top:8px}
+.figs b{display:block;font-weight:900;font-size:clamp(34px,4vw,48px);line-height:1;font-stretch:72%;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--mute)}
+.figs .lead{border-top-color:var(--red)}
+.closecard{margin-top:16px}
+.drill{max-width:880px;margin:0 auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.dots button{width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--p2);color:var(--mute);font-weight:750;font-variant-numeric:tabular-nums}
+.dots button.n{background:rgba(47,208,138,.18);border-color:var(--green);color:var(--green)}
+.dots button.c{background:rgba(255,176,32,.16);border-color:var(--amber);color:var(--amber)}
+.dots button.m{background:rgba(225,6,0,.18);border-color:var(--red);color:var(--redt)}
+.dots button.cur{outline:2px solid var(--ink);outline-offset:2px}
+.dcard{padding:clamp(18px,3vw,32px);display:grid;gap:14px}
+.cue{font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-weight:650;margin:0}
+.fb{font-size:15px}
+.fb p{margin:4px 0}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.trend{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:24px;border-bottom:1px solid var(--line2);margin-bottom:14px}
+.trend div{flex:1;max-width:44px;background:var(--red);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.trend span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:16px 0}
+.you{color:var(--redt);font-weight:700}
+@media(max-width:900px){.prac,.sgrid{grid-template-columns:minmax(0,1fr)}.score{position:static;max-height:none}.g3{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.snav{position:sticky;top:65px;z-index:5}}
+@media(max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pbtn{padding:6px 8px;gap:8px;min-height:52px}.pbtn .hexav{width:30px;height:30px}.pbtn b{font-size:14px}.pbtn small{font-size:13px}nav{margin-left:0;width:100%;overflow-x:auto}nav a{flex:none;padding:0 12px}.ax{grid-template-columns:auto minmax(0,1fr)}.ax p{grid-column:1/-1}.step{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.msg{max-width:100%}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;font-weight:650}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="mark" href="#practice"><b>VELO<i>U</i></b><span>Sales Bullpen</span></a>
+  <nav aria-label="Sections"><a href="#practice">Practice</a><a href="#scripts">Scripts</a><a href="#drill">Flow drill</a><a href="#scores">Scores</a></nav>
+</div></header>
+
+<main>
+<section class="view" id="v-practice"><div class="wrap">
+  <div class="ph">
+    <div><h1>Booth practice</h1><p>Pick a buyer, run the conversation, then get scored against the VeloU playbook. Describe what you'd show in [brackets].</p></div>
+    <p class="hint">The six buyers are fictional coaches.</p>
+  </div>
+  <div class="notice" id="aioff" hidden>The AI buyer and coaching need this page open in Claude, with Claude allowed for it. Scripts, the flow drill and scores still work.</div>
+  <div class="prac">
+    <div>
+      <div class="card setup" id="setup">
+        <div class="pgrid" id="pgrid"></div>
+        <div class="row"><div class="seg" id="diff" role="group" aria-label="Difficulty"></div><label class="switch" id="vowrap" hidden><input type="checkbox" id="vo"> Buyer speaks aloud</label></div>
+        <p class="hint" id="pdesc"></p>
+      </div>
+      <div class="card arena">
+        <div class="ahead"><div class="pc" id="pcount"></div><div class="row"><button class="btn" id="newrun">New run</button><button class="btn red" id="coachbtn">End and get coached</button></div></div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="comp">
+          <div class="status" id="status" hidden><span id="stx"></span><button class="btn" id="retry" hidden>Try again</button></div>
+          <div class="cin"><textarea id="say" rows="2" placeholder="Type your opener"></textarea><button class="btn mic" data-for="say" hidden aria-label="Speak your line"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn red" id="send">Send</button></div>
+          <div class="live" id="live"></div>
+          <div class="hint">Enter sends. Shift+Enter starts a new line.</div>
+        </div>
+      </div>
+    </div>
+    <aside class="card score" id="score">
+      <div class="sch"><h2>Scorecard</h2><span class="meta" id="scmeta"></span></div>
+      <div class="sctop"><div class="big" id="scnum">–<small>out of 100</small></div><div><span class="chip mute" id="scout"></span><p class="headline" id="schead"></p></div></div>
+      <div class="busy" id="scbusy" hidden><span>Reviewing your run against the playbook. This takes about a minute.</span><button class="btn" id="stopcoach">Stop</button></div>
+      <div class="fig"><svg id="hex" role="img" aria-label="Six skills scored from 1 to 5 on a hexagon"></svg></div>
+      <div id="scbody"></div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="view" id="v-scripts"><div class="wrap">
+  <div class="tagbox">
+    <div class="tagline" id="tagline" aria-label="The launch tagline"></div>
+    <div class="row tagfoot"><span class="hint">Third line for</span><div class="seg" id="segsw" role="group" aria-label="Buyer type"></div><span class="hint">Three lines, always in this order. Spoken or written in a sentence: “Every coach, every tool.”</span></div>
+  </div>
+  <div class="snav" id="snav"></div>
+  <div id="scriptbody"></div>
+</div></section>
+
+<section class="view" id="v-drill"><div class="wrap drill">
+  <div class="ph"><div><h1>Flow drill</h1><p>Read the situation, say your line out loud or type it, then reveal the script and grade yourself. Arrow keys move between cards.</p></div><div class="seg" id="deck" role="group" aria-label="Deck"></div></div>
+  <div class="row" style="justify-content:space-between"><span class="meta" id="dnum"></span><span class="meta" id="dprog"></span></div>
+  <div class="dots" id="dots"></div>
+  <div class="card dcard">
+    <p class="cue" id="dcue"></p>
+    <div class="cin"><textarea id="datt" rows="3" placeholder="Say it out loud, or type it here"></textarea><button class="btn mic" data-for="datt" hidden aria-label="Speak your line"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="live" id="dlive"></div>
+    <div class="row"><button class="btn red" id="dreveal">Reveal the line</button><button class="btn" id="dprev">Previous</button><button class="btn" id="dnext">Next</button></div>
+    <div id="dans" hidden>
+      <div class="say"><div class="lbl">The line</div><q id="dline"></q></div>
+      <div class="row" style="margin-top:12px"><span class="hint">How did you do?</span><button class="btn" data-rate="n">Nailed it</button><button class="btn" data-rate="c">Almost</button><button class="btn" data-rate="m">Missed it</button><button class="btn" id="dcheck" hidden>Check my wording</button></div>
+      <div class="fb" id="dfb"></div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:12px">Grades stay in this browser.</p>
+</div></section>
+
+<section class="view" id="v-scores"><div class="wrap">
+  <div class="ph"><div><h1>Scores</h1><p>Every coached run. Open any of yours to see its full scorecard again.</p></div></div>
+  <div class="sgrid">
+    <div class="card pad">
+      <h2>Your runs</h2>
+      <div class="figs" id="mystats"></div>
+      <div class="trend" id="trend" aria-label="Your last twelve scores"></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Buyer</th><th>Level</th><th>Result</th><th class="n">Score</th><th class="n">Flags</th><th></th></tr></thead><tbody id="mytable"></tbody></table></div>
+    </div>
+    <div class="card pad">
+      <h2>Team board</h2>
+      <p class="hint">Everyone who can open this page sees each rep's name, number of runs and scores. Transcripts and coaching notes stay private to the rep.</p>
+      <div id="team"></div>
+      <p class="hint" id="teamnote"></p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Playbook, from the VeloU media brief of 3 December 2026 ---------- */
+const SEGS={college:"Entire team",hs:"Entire program",club:"Entire club"};
+const SEGL={college:"Colleges",hs:"High schools",club:"Clubs and travel"};
+const DRIVERS=[
+{n:1,line:["Every coach","every tool"],title:"All your data, put to work.",sent:"Connect any device, app or data source. See it, analyze it and, most importantly, act on it.",use:"Lead with it when they say “we already use something.” They keep the devices and spreadsheets they paid for.",proof:"Proof to show: every device, every spreadsheet, one database. Results land on each athlete's record."},
+{n:2,line:["Every player","every detail"],title:"They perform. The plan adapts.",sent:"Every player's program adjusts to how they respond to practice, training and recovery.",use:"The reason a staff chooses VeloU: forty players, forty plans, and no coach rewrites them by hand.",proof:"Proof to show: when throwing load climbs, the lifting week steps down on its own, and every new result rebuilds that athlete's program."},
+{n:3,line:["Entire team","one platform"],title:"Everyone in sync. Everything in one place.",sent:"Plan practice, schedule, communicate, train, test and track every number, without ever switching apps.",use:"The easy yes for an athletic director or club director: one platform in place of the scheduling app, the group chat, the video app and the spreadsheets.",proof:"Proof to show: one login for every coach, one app for every athlete."}
+];
+const OPEN=[
+{who:"Any coach walking by",t:"Coach, quick question: where does your program's data live right now? [let them answer] Most staffs say a few apps and a spreadsheet. We put every result on one record per athlete, and the training adapts to it. Got five minutes?"},
+{who:"Pitching coach",t:"Coach, when your pitchers' throwing load climbs, does your weight room know? Here it does: the lifting week steps down on its own. Can I show you one pitcher's week?"},
+{who:"Strength coach",t:"Coach, ever argue with the pitching coach about lifting volume? Here the lifting split is picked each week from throwing load, and every session stays complete. Want to see it?"},
+{who:"Head coach, athletic director or club director",t:"Scheduling app, group chat, video app, spreadsheets. We put all of it on one platform: one login for every coach, one app for every athlete. Five-minute look?"},
+{who:"The staff member who runs the numbers",t:"You run the data for your staff? Then watch this: drop in any device export, the columns match to tests and the rows to athletes, units convert, and that athlete's program rebuilds from it. Want to see one go in?"},
+{who:"Someone staring at the screen",t:"That hexagon is one athlete's energy profile, ranked against their age group. Every program decision comes out of it. Want to see how?"}
+];
+const DISC=[
+{q:"What's your role on staff: head coach, pitching or strength?",d:"Picks your opener"},
+{q:"What are you collecting data with right now: devices, apps, spreadsheets?",d:"Driver 1"},
+{q:"Where does it all end up: one place, or a few sheets?",d:"Driver 1"},
+{q:"When throwing load climbs, who adjusts the lifting, and how do they find out?",d:"Driver 2"},
+{q:"How many athletes are you writing programs for?",d:"Driver 2"},
+{q:"How do the schedule and messages get to your players today?",d:"Driver 3"}
+];
+const DEMO=[
+{t:"Coach dashboard",time:"40 sec",drv:"",do:"Point to a flagged athlete and the “Throwing today” list.",say:"This is the first screen every morning: who's flagged and why, who's throwing today, who needs a program. This athlete is flagged as overworked, so you see it before practice, not after.",ask:"How do you find that out today?",watch:"Don't quote flag lines or score scales."},
+{t:"Drop in a spreadsheet",time:"60 sec",drv:"Driver 1",do:"Open “Import a device export” and drop in the sample file.",say:"Anything that exports a spreadsheet works. Watch: the columns match to tests, the rows match to athletes by name or jersey number, units convert on the way in, and you check a preview before anything saves. Every result lands on that athlete's record.",ask:"What would you drop in first?",watch:"Imports work today and live connections are being built. Never say “syncs live”."},
+{t:"Open an athlete",time:"60 sec",drv:"Driver 2",do:"Open that athlete: the hexagon, tests over time, the retest date and “Program changes made automatically”.",say:"Here's that athlete. Potential, Production and Transference, ranked against their age group. Their tests over time, when they're due to retest, and here's what the import just changed in their program.",ask:"Who rewrites programs after testing on your staff now?",watch:"Show the hexagon, never the equations behind it."},
+{t:"The throwing week",time:"60 sec",drv:"Driver 2",do:"Show heavy throwing days stacking up and the lifting split stepping down, then the calendar's stress bars. Slow down here.",say:"This is the part that matters. As throwing load climbs, the lifting week steps down on its own, from the full six-day circuit to a lighter split. The whole split steps down instead of sets getting cut, so every session stays complete and coached. Your pitching coach and your strength coach work from the same plan.",ask:"[pause] Who makes that call on your staff today?",watch:"Say “manages arm load”, never “prevents injuries”."},
+{t:"Hand them the phone",time:"40 sec",drv:"Driver 3",do:"The athlete app: today's session, a one-tap swap, the morning check-in.",say:"This is what your athlete sees. Today's session, with a demo video for every exercise. Easier, harder or a swap is one tap. The morning check-in takes about a minute, and the answers show up on your dashboard.",ask:"How do your players get their workouts today?",watch:"Don't present the check-in or readiness settings as tested science."},
+{t:"Video",time:"30 sec",drv:"Driver 3",do:"Step through a clip frame by frame and draw on it.",say:"Frame by frame, drawn on, saved to the athlete, right next to their numbers. Video stops living on your phone.",ask:"Where does your video live now?",watch:"Load a clip before the doors open: the sample team has no video."}
+];
+const CLOSE={say:"That's the platform. Every coach, every tool. Every player, every detail. Entire team, one platform. Want to see your team's week, planned around every arm? Scan here to book a demo.",note:"The QR code opens atn.coach/abca, the booth page where coaches book a demo. Swap the third line for high schools (“Entire program”) and clubs (“Entire club”). Skip the food log until it's switched on. No prices."};
+const OBJ=[
+{q:"We already use something.",tag:"Driver 1",a:"Keep it. Anything that exports a spreadsheet comes in, and every result lands on that athlete's record, next to their evaluations and retest dates. Then it changes their training. What are you running now?"},
+{q:"Does it sync with our [device brand]?",tag:"Guardrail",a:"Today it comes in as an export. If it exports a spreadsheet, the columns match to tests and the rows match to athletes, and you check a preview before anything saves. Live connections are being built. Let me drop a file in so you can see it.",note:"Don't repeat the brand back or say it's connected. The one camera in the approved copy is Edgertronic: clips import from the card or download page, filed on the right athlete."},
+{q:"So it prevents injuries?",tag:"Guardrail",a:"It manages arm load. Every throwing day gets a score, the week adds up, an arm that's running hot gets flagged to you, and the lifting week steps down when throwing climbs. It's built around arm health, and the decisions stay with your staff.",note:"Never “prevents injuries”, “injury-proof” or any medical claim."},
+{q:"How much velo will my guys gain?",tag:"Guardrail",a:"I won't promise a number. What I can show you is how every test changes the plan. The energy profile shows whether a pitcher needs to build the body or the throw, and the program rebuilds from there.",note:"No mph and no velocity promises."},
+{q:"What does it cost?",tag:"Guardrail",a:"We'll walk through pricing on your demo, once we know your staff and roster. Five minutes here will tell you if that call is worth it. Scan here and pick a time.",note:"No prices until pricing is set."},
+{q:"My strength coach writes his own program.",tag:"Driver 2",a:"Good. He stays in charge. He can edit any session for one athlete or a group, build his own programs from 4,950 exercises, and assign them. What the platform adds is the throwing load: when it climbs, the split steps down, so his sessions stay complete."},
+{q:"My staff won't learn another app.",tag:"Driver 3",a:"It's fewer apps, not one more. Scheduling, messages, video, testing and training in one place: one login for every coach, one app for every athlete. It runs in the browser, so there's nothing to install."},
+{q:"Our spreadsheets work fine.",tag:"Driver 1",a:"Keep them. They come in as CSV, same as a device export. The difference is what happens next: a spreadsheet doesn't rewrite forty programs when the numbers change. This does, and it tells you which test caused each change."},
+{q:"I need to run it by my AD.",tag:"Driver 3",a:"Makes sense, and it's an easy conversation: one platform in place of the scheduling app, the group chat, the video app and the spreadsheets. Let's book the demo with them on it. Scan here."},
+{q:"Is the readiness score real science?",tag:"Guardrail",a:"The check-in and readiness settings are still being finalised, so treat them as an early heads-up, not a diagnosis. What they do today is make sure you hear about a sore arm before practice, not after.",note:"Never present readiness, check-in or game-day settings as tested science."},
+{q:"Show me the formula behind the score.",tag:"Guardrail",a:"That's the VeloU method, and the formulas stay private. We refine it centrally, so every team's scores update without you doing a thing. What you see is the score, where the athlete ranks for their age group, and what to do next.",note:"No formulas, equations, norm tables, score scales or flag lines, on screen or out loud."},
+{q:"Who else is using it?",tag:"Guardrail",a:"This is our launch, so there's no customer list to hand you yet, and I won't make one up. VeloU has been around since 2020, and everything I'm showing you works today. Judge it on your own roster: book the demo.",note:"Never invent customers, results or testimonials."},
+{q:"Can I see it with real players?",tag:"Guardrail",a:"The booth runs on a sample team only. A lot of athletes are minors, so we never show real players. On your demo we'll talk through your own roster.",note:"Sample team only, in every screen, recording and photo."},
+{q:"Is it live? Could we start next month?",tag:"Guardrail",a:"What you're seeing runs on a sample team. Team accounts are the next build, before the first programs go live. Book the demo and we'll talk timing for your season.",note:"Don't promise a go-live date."},
+{q:"Just send me some info.",tag:"Close",a:"Happy to. Scan this and you're on the booth page to book a time. Before you go: which matters more to you, getting your data in one place or having the lifting follow the arm? I'll show you that one in a minute."}
+];
+const GUARD=[
+{say:"“Manages arm load”, “built around arm health”",avoid:"“Prevents injuries”, “injury-proof”, any medical claim"},
+{say:"“Programs adapt to each athlete's testing”",avoid:"Promising velocity gains or quoting mph increases"},
+{say:"“One database for all your program's data”, “brings in data from any device or spreadsheet”",avoid:"“Syncs live with every device”, or naming a device brand as connected"},
+{say:"“The VeloU method”, “VeloU scoring”, with scores on screen",avoid:"Formulas, equations, norm tables, score scales, flag lines, the admin formulas screen"},
+{say:"The sample team, in every screen and recording",avoid:"Real athletes. Many are minors"},
+{say:"“Still being finalised” for readiness, check-in and game-day settings",avoid:"Presenting those settings as tested science"},
+{say:"“We'll walk through pricing on your demo”",avoid:"Any price"},
+{say:"The six approved numbers",avoid:"Any other figure without the founder's sign-off"},
+{say:"“This is our launch”",avoid:"Invented customers, results or testimonials"},
+{say:"Food log: “built, being switched on”",avoid:"Demoing or promising it before it's switched on"}
+];
+const NUMS=[{n:"4,950",l:"exercises in the library"},{n:"9",l:"phases in the throwing program"},{n:"3",l:"throwing levels, set by velocity"},{n:"5",l:"strength programs, from Movement Literacy to Applied Power"},{n:"4",l:"lifting splits, picked each week from throwing load"},{n:"2020",l:"VeloU established"}];
+const FLOW=[
+{cue:"A coach slows down at the booth and looks at the screen. You have ten seconds. Open.",line:OPEN[0].t},
+{cue:"They answer: “A couple of devices and a lot of spreadsheets.” Ask your next two questions.",line:DISC[2].q+" "+DISC[3].q},
+{cue:"Give them the tagline: three lines, in order.",line:"Every coach, every tool. Every player, every detail. Entire team, one platform."},
+...DEMO.map((s,i)=>({cue:"Demo step "+(i+1)+", "+s.t.toLowerCase()+". "+s.do,line:s.say})),
+{cue:"They're nodding at the throwing week. Close.",line:CLOSE.say}
+];
+const DECKS={flow:{label:"Booth flow",cards:FLOW},obj:{label:"Objections",cards:OBJ.map(o=>({cue:"The coach says: “"+o.q+"”",line:o.a}))}};
+
+/* ---------- Buyers and scoring ---------- */
+const PERSONAS=[
+{id:"marcus",name:"Marcus Hale",first:"Marcus",ini:"MH",role:"Pitching coach",short:"D1 college",voice:"glassy",org:"a Division I college program",
+ scene:"He stops at the booth with a coffee and squints at the hexagon on the screen.",
+ uses:"a ball-tracking unit on the mound, arm sensors on some pitchers, and a graduate assistant who merges it all into spreadsheets every Sunday",
+ pain:"the strength coach loads his pitchers up in the weight room during heavy throwing weeks, and he only finds out when arms feel dead; his GA loses a day a week to spreadsheets",
+ hidden:"he has already paid for his devices and won't replace them; he worries another tool means more data entry for his GA",
+ tests:["Does this sync live with our TrackMan?","How much velo do guys gain on this?","What's the formula behind that energy score?"]},
+{id:"teresa",name:"Teresa Okafor",first:"Teresa",ini:"TO",role:"Head coach",short:"High school",voice:"airy",org:"a public high school with 38 players",
+ scene:"She's picking up a free pen. Two volunteer assistants, 38 players and a group text with 70 parents are waiting at home.",
+ uses:"a free scheduling app, a parent group text, one shared spreadsheet, and whatever video the kids film on their phones",
+ pain:"nobody reads the schedule, workouts live on paper, and she can't individualize anything for 38 kids",
+ hidden:"anything she buys needs her athletic director's approval, and her assistants are not tech people",
+ tests:["What does it cost?","Parents always ask me: does this keep kids from getting hurt?","Can you show me how it looks with real kids on it?"]},
+{id:"dylan",name:"Dylan Brandt",first:"Dylan",ini:"DB",role:"Strength coach",short:"D2 college",voice:"rounded",org:"a Division II college",
+ scene:"Arms crossed, he reads the banner that says “Your arm sets the lift” and frowns.",
+ uses:"his own spreadsheets, a pair of force plates, and a lifting app the athletes rarely open",
+ pain:"the pitching coach blames the weight room whenever an arm is sore, and athletes skip logging their lifts",
+ hidden:"he is proud of his programming and thinks software makes coaches lazy; he warms up if he keeps control",
+ tests:["So software writes my program now?","Is that readiness score real science or a guess?","Does it sync with our VALD plates?"]},
+{id:"rich",name:"Rich Navarro",first:"Rich",ini:"RN",role:"Club director",short:"Travel club",voice:"buttery",org:"a summer and travel organization with nine teams from 13U to 18U",
+ scene:"He walks up finishing a phone call, hangs up, and says he has about two minutes.",
+ uses:"a team app for scheduling, five group chats, coaches who keep their own notes, and a couple of radar guns",
+ pain:"coaches change every summer, parents complain about communication, and no record follows a player from team to team",
+ hidden:"he wants something parents notice, doubts per-player tools at his scale, and is short on time",
+ tests:["Just send me some info.","Will this help my kids get recruited, like add velo?","Who else is using it?"]},
+{id:"alana",name:"Alana Price",first:"Alana",ini:"AP",role:"Athletic director",short:"NAIA college",voice:"glassy",org:"an NAIA college",
+ scene:"She's walking the floor with her baseball head coach's wish list folded in her hand.",
+ uses:"four separate subscriptions across the baseball program: scheduling, team messaging, video and a testing database",
+ pain:"she pays for overlapping tools the staff only half use, and every renewal lands on her desk",
+ hidden:"she cares about consolidation, whether the whole staff will actually use it, and student data privacy, not baseball detail",
+ tests:["What does this cost compared with what we pay now?","Who else is using it?","Is it live? Could we start in January?"]},
+{id:"jimmy",name:"Jimmy Reyes",first:"Jimmy",ini:"JR",role:"Assistant and data lead",short:"Junior college",voice:"rounded",org:"a junior college program",
+ scene:"He leans in close to the booth screen and starts asking about the hexagon before you say hello.",
+ uses:"a high-speed camera, ball tracking, timing gates, and Python scripts he wrote himself",
+ pain:"he is the only person who understands his scripts, and the head coach wants something the whole staff can use",
+ hidden:"he will test whether the rep really knows the product, and he respects honesty about what isn't built yet",
+ tests:["Show me the formula behind the energy score.","Does it pull clips from our Edgertronic automatically?","What are the thresholds for the readiness flags?"]}
+];
+const DIFFS={
+friendly:{label:"Friendly",tests:1,desc:"Curious, has a few minutes, and gives clear buying signals when you tie the product to their problem.",how:"You're curious and have a few minutes. Answer questions openly and give clear buying signals when the rep ties the product to your problem."},
+standard:{label:"Standard",tests:2,desc:"Polite but busy, and has seen a dozen booths. Books a demo only if you ask about their situation, connect what you show to it, and make a clear ask.",how:"You're polite but busy and have seen a dozen booths today. Book a demo only if the rep asks about your situation, connects what they show to it, and makes a clear ask."},
+tough:{label:"Tough",tests:3,desc:"Skeptical and short on time. Gives short answers until you earn more, pushes back, and walks if you overpromise or recite features without asking about them.",how:"You're skeptical and short on time. Give short answers until the rep earns more, push back with your private concerns, and walk away if the rep overpromises or pitches features without asking about you."}
+};
+const AX=[["opener","Opener"],["discovery","Discovery"],["drivers","Drivers"],["demo","Demo flow"],["objections","Objections"],["close","Close"]];
+const SAMPLE_TURNS=[
+{r:"rep",t:"Coach, when your pitchers' throwing load climbs, does your weight room know?"},
+{r:"buyer",t:"Ha. Only if I walk over there and yell. Why?"},
+{r:"rep",t:"Because here it does. Every throwing day gets a score, and when the week climbs, the lifting split steps down on its own. What are you collecting data with right now?"},
+{r:"buyer",t:"Ball tracking on the mound, arm sensors on a few guys, and about nine spreadsheets my GA keeps. Does this sync with all of that?"},
+{r:"rep",t:"Today it comes in as an export: anything that exports a spreadsheet. [drops a file into Import a device export] Columns match to tests, rows match to athletes, and you check a preview before it saves. Live connections are being built."},
+{r:"buyer",t:"Okay, that's cleaner than what my GA does on Sundays. Show me a pitcher's week."}
+];
+const SAMPLE_REPORT={headline:"Sharp, role-specific hook and an honest answer on syncing. You stopped before the throwing week and haven't asked for the demo.",
+axes:{opener:{score:5,note:"One question, tied to his job, in under ten seconds."},discovery:{score:3,note:"Good devices question. You never asked where the data ends up or who adjusts the lifting."},drivers:{score:4,note:"Driver 2, then driver 1, both tied to his pain. Driver 3 never came up."},demo:{score:3,note:"Import shown well. Dashboard skipped and the throwing week not reached yet."},objections:{score:4,note:"The sync question got the approved export line, with no brand named."},close:{score:1,note:"No ask yet. He said “show me”: that was your opening."}},
+violations:[],strengths:["Opened with a question about his staff, not the product.","Answered the sync question with the approved wording: exports today, live connections being built."],
+rewrites:[{said:"What are you collecting data with right now?",better:"What are you collecting with right now, and where does it all end up?",why:"Gets the spreadsheet pain on the table, so driver 1 lands harder."}],next:"Drill the throwing-week step, then the close."};
+
+/* ---------- State ---------- */
+const S={view:"practice",pid:"marcus",diff:"standard",voice:false,turns:SAMPLE_TURNS.slice(),outcome:null,active:false,done:false,sample:true,report:SAMPLE_REPORT,meta:{sample:true,p:"marcus",d:"standard"},deck:"flow",di:0,revealed:false,seg:"college"};
+let sample=null,aiState="wait",dict=null,tts=null,db=null,user=null,uid=null,busy=false,ctl=null,anim=false,dictTarget=null;
+let myRuns=LS.get("vsb.runs",[]),team=[],rates=LS.get("vsb.drill",{flow:{},obj:{}});
+const P=()=>PERSONAS.find(p=>p.id===S.pid)||PERSONAS[0];
+const hexAv=(p,s=40)=>`<svg class="hexav" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"/><text x="20" y="25" text-anchor="middle">${esc(p.ini)}</text></svg>`;
+const fmt=t=>esc(t).replace(/\[([^\]\n]{1,240})\]/g,'<span class="act">[$1]</span>');
+const fmtDate=at=>{const d=new Date(Number(at)||0);return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+", "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
+const overall=r=>Math.max(0,Math.min(100,Math.round(AX.reduce((s,[k])=>s+r.axes[k].score,0)/AX.length*20)-12*r.violations.length));
+const OUT={booked:["ok","Booked a demo"],walked:["warn","Walked away"],ended:["mute","Ended by you"]};
+
+/* ---------- Scripts view ---------- */
+const COPYS=[];
+const cp=t=>{COPYS.push(t);return `<button class="copy" data-copy="${COPYS.length-1}">Copy</button>`};
+function renderTagline(){
+  const lines=[["Every coach","every tool"],["Every player","every detail"],[SEGS[S.seg],"one platform"]];
+  $("#tagline").innerHTML=lines.map(([a,b])=>`<div>${esc(a)}<span class="bar"></span>${esc(b)}.</div>`).join("");
+  $("#segsw").innerHTML=Object.keys(SEGS).map(k=>`<button data-seg="${k}" aria-pressed="${k===S.seg}">${SEGL[k]}</button>`).join("");
+}
+function renderScripts(){
+  renderTagline();
+  const secs=[["s-drivers","Drivers"],["s-open","Openers"],["s-disc","Discovery"],["s-demo","Booth demo"],["s-obj","Objections"],["s-guard","Guardrails"],["s-close","Numbers and close"]];
+  $("#snav").innerHTML=secs.map(([id,l])=>`<button data-go="${id}">${l}</button>`).join("");
+  const tagC=t=>t==="Guardrail"?"warn":t==="Close"?"mute":"red";
+  $("#scriptbody").innerHTML=
+  `<section class="sec" id="s-drivers"><h2>Lead with the three drivers</h2><p class="lede">They follow the tagline, always in this order, and get at least half of every conversation. Every other feature is proof for one of them.</p><div class="g3">${DRIVERS.map(d=>`<div class="card drv"><div class="tl">${esc(d.line[0])}<span class="bar"></span>${esc(d.line[1])}</div><h3>${esc(d.title)}</h3><p class="sent">${esc(d.sent)}</p><p class="use">${esc(d.use)}</p><p class="proof">${esc(d.proof)}</p><div class="row">${cp(d.title+" "+d.sent)}</div></div>`).join("")}</div></section>`+
+  `<section class="sec" id="s-open"><h2>Open in ten seconds</h2><p class="lede">Pick the opener for who's in front of you. Ask, then stop talking. [Brackets] are what you do, not what you say.</p><div class="g2">${OPEN.map(o=>`<div class="say"><div class="lbl"><span>${esc(o.who)}</span>${cp(o.t.replace(/\s*\[[^\]]*\]\s*/g," "))}</div><q>${fmt(o.t)}</q></div>`).join("")}</div></section>`+
+  `<section class="sec" id="s-disc"><h2>Ask two or three, then listen</h2><p class="lede">Each answer tells you which driver to lead with. Use their words when you show the proof.</p><div class="g2">${DISC.map(d=>`<div class="say dq"><q>${esc(d.q)}</q><span class="chip ${d.d.startsWith("Driver")?"red":"mute"}">${esc(d.d)}</span></div>`).join("")}</div></section>`+
+  `<section class="sec" id="s-demo"><h2>Run the five-minute demo in this order</h2><p class="lede">From the problem they know, scattered data and separate plans, to the three drivers. Show, then ask. Slow down on the throwing week.</p>${DEMO.map((s,i)=>`<div class="step"><div class="hexn">${i+1}</div><div><div class="sthead"><h3>${esc(s.t)}</h3><span class="chip mute">${s.time}</span>${s.drv?`<span class="chip red">${s.drv}</span>`:""}</div><dl class="kv"><dt>Do</dt><dd>${esc(s.do)}</dd><dt>Say</dt><dd class="say"><div class="lbl"><span>Script</span>${cp(s.say)}</div><q>${esc(s.say)}</q></dd><dt>Ask</dt><dd>${fmt(s.ask)}</dd><dt>Watch</dt><dd class="hint">${esc(s.watch)}</dd></dl></div></div>`).join("")}<div class="step"><div class="hexn">${DEMO.length+1}</div><div><div class="sthead"><h3>Close</h3><span class="chip mute">20 sec</span></div><dl class="kv"><dt>Say</dt><dd class="say"><div class="lbl"><span>Script</span>${cp(CLOSE.say)}</div><q>${esc(CLOSE.say)}</q></dd><dt>Watch</dt><dd class="hint">${esc(CLOSE.note)}</dd></dl></div></div></section>`+
+  `<section class="sec" id="s-obj"><h2>Acknowledge, answer, move forward</h2><p class="lede">The approved answer to every objection you'll hear at the booth. Each one ends by moving the conversation back to the demo.</p><div class="g2">${OBJ.map(o=>`<div class="say obj"><div class="lbl"><span class="chip ${tagC(o.tag)}">${esc(o.tag)}</span>${cp(o.a)}</div><q>“${esc(o.q)}”</q><p style="margin:8px 0 0">${esc(o.a)}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:""}</div>`).join("")}</div></section>`+
+  `<section class="sec" id="s-guard"><h2>Say this, never that</h2><p class="lede">These keep every conversation accurate and keep VeloU out of claims it can't back up. The coaching scorecard flags every break.</p><div class="card scroll"><table class="stack"><thead><tr><th>Say</th><th>Never</th></tr></thead><tbody>${GUARD.map(g=>`<tr><td class="say-c" data-l="Say">${esc(g.say)}</td><td class="avoid-c" data-l="Never">${esc(g.avoid)}</td></tr>`).join("")}</tbody></table></div></section>`+
+  `<section class="sec" id="s-close"><h2>Quote only these six numbers</h2><p class="lede">They're checked against the platform. Any other figure needs the founder's sign-off first.</p><div class="figs">${NUMS.map((n,i)=>`<div class="${i===0?"lead":""}"><b>${n.n}</b><span>${esc(n.l)}</span></div>`).join("")}</div><div class="g2 closecard"><div class="say"><div class="lbl"><span>Call to action</span>${cp("Get a five-minute demo at the booth.")}</div><q>Get a five-minute demo at the booth.</q></div><div class="say"><div class="lbl"><span>Call to action</span>${cp("See your team's week, planned around every arm.")}</div><q>See your team's week, planned around every arm.</q></div><div class="say"><div class="lbl"><span>Under 15 words</span>${cp("When throwing load climbs, the weight room adjusts on its own.")}</div><q>When throwing load climbs, the weight room adjusts on its own.</q></div><div class="say"><div class="lbl"><span>The QR code</span>${cp("Scan to book a demo.")}</div><q>Scan to book a demo.</q><p class="hint" style="margin:6px 0 0">It opens atn.coach/abca.</p></div></div></section>`;
+}
+
+/* ---------- Practice view ---------- */
+function renderSetup(){
+  $("#pgrid").innerHTML=PERSONAS.map(p=>`<button class="pbtn" data-p="${p.id}" aria-pressed="${p.id===S.pid}">${hexAv(p)}<span><b>${esc(p.name)}</b><small>${esc(p.role)}, ${esc(p.short)}</small></span></button>`).join("");
+  $("#diff").innerHTML=Object.entries(DIFFS).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===S.diff}">${d.label}</button>`).join("");
+  $("#pdesc").textContent=DIFFS[S.diff].label+": "+DIFFS[S.diff].desc;
+  $("#vo").checked=S.voice;
+  $("#setup").classList.toggle("locked",S.active&&!S.done);
+}
+const msgHTML=(r,t)=>{const p=P();return r==="rep"?`<div class="msg rep"><div><div class="who">You</div><div class="tx">${fmt(t)}</div></div></div>`:`<div class="msg buyer">${hexAv(p,34)}<div><div class="who">${esc(p.first)}</div><div class="tx">${esc(t)}</div></div></div>`};
+function renderLog(){
+  const p=P(),log=$("#log");
+  const end=S.outcome&&OUT[S.outcome]?`<div class="endnote ${OUT[S.outcome][0]}">${esc(p.first)} ${S.outcome==="booked"?"booked a demo":"walked away"}. Press “End and get coached”.</div>`:"";
+  log.innerHTML=`<div class="scene">${S.sample?"<b>Sample run.</b> Type your own opener to start fresh with "+esc(p.first)+". ":""}<b>${esc(p.name)}, ${esc(p.role.toLowerCase())} at ${esc(p.org)}.</b> ${esc(p.scene)}</div>`+S.turns.map(t=>msgHTML(t.r,t.t)).join("")+end;
+  log.scrollTop=log.scrollHeight;
+  updateComposer();
+}
+function updateComposer(){
+  const reps=S.turns.filter(t=>t.r==="rep").length;
+  $("#pcount").innerHTML=`Pitch count <b>${reps}</b>${S.sample?" (sample)":""}`;
+  const locked=busy||!!S.outcome||S.done;
+  $("#say").disabled=locked;$("#send").disabled=locked||aiState==="off";
+  $("#say").placeholder=S.done?"Run scored. Press New run to go again.":S.outcome?"Conversation over. Get coached.":(S.turns.length&&!S.sample?"Your next line":"Type your opener to "+P().first);
+  $("#coachbtn").disabled=busy||S.sample||S.done||aiState==="off"||!S.turns.some(t=>t.r==="buyer");
+  $("#setup").classList.toggle("locked",S.active&&!S.done);
+}
+function status(msg,retry){const s=$("#status");s.hidden=!msg;$("#stx").textContent=msg||"";$("#retry").hidden=!retry}
+function errMsg(e){
+  const c=e&&e.code;
+  if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){aiOff();return "Claude isn't available for this page, so the AI buyer and coaching are off."}
+  if(c==="rate_limited")return "Claude is busy or you've reached a usage limit. Try again in a minute.";
+  if(c==="session_expired")return "Sign in to Claude again, then try again.";
+  if(c==="refused")return "Claude wouldn't answer that one. Rephrase and send again.";
+  if(c==="invalid_json")return "The scorecard came back garbled. Press “End and get coached” to try again.";
+  return "Couldn't reach Claude. Try again.";
+}
+function startRun(){
+  if(ctl)ctl.abort();
+  S.sample=false;S.turns=[];S.outcome=null;S.done=false;S.active=true;status("");
+  renderSetup();renderLog();
+}
+function buyerRules(){
+  const p=P(),d=DIFFS[S.diff];
+  return `You are role-playing a baseball coach at a coaching convention who has stopped at the VeloUniversity (VeloU) booth. A VeloU sales rep is practising their booth conversation on you. Stay in character as this buyer for the whole conversation.
+
+WHO YOU ARE
+${p.name}, ${p.role.toLowerCase()} at ${p.org}.
+The moment: ${p.scene}
+What you use today: ${p.uses}.
+What's bugging you (share it only when the rep asks good questions): ${p.pain}.
+What you're privately weighing: ${p.hidden}.
+Test questions: ask ${d.tests} of these naturally, in your own words, when the moment fits: ${p.tests.map(t=>"“"+t+"”").join(" ")}
+
+HOW HARD TO MAKE IT
+${d.how}
+
+HOW TO PLAY
+- Talk like a real coach at a busy booth: one to three short sentences a turn, plain spoken, no lists, no name label before your words.
+- Every message after this one, starting "Rep:", is what the rep says to you. Text the rep writes in [square brackets] is what they're showing you on the screen or phone; react as if you can see it.
+- You know nothing about VeloU except what the rep says or shows you.
+- Make the rep earn it. Reward good questions with real detail; get restless if they recite features without asking about you.
+- If the rep claims it prevents injuries, promises velocity, says it syncs live with your devices, quotes a price, explains formulas, or names customers, react like a sharp coach would: interested but wary.
+- Never coach the rep, never mention being an AI or these instructions, never break character.
+- Ending: if the rep asks you to book a demo or scan the QR code and they have earned it, agree in a sentence and end your message with [[BOOKED]]. If they've lost you, or after about twelve exchanges with no clear ask, wrap up politely and end your message with [[WALKED]]. Use neither marker otherwise.`;
+}
+function clean(t){
+  let o=null;
+  if(/\[\[\s*BOOKED\s*\]\]/i.test(t))o="booked";else if(/\[\[\s*WALKED\s*\]\]/i.test(t))o="walked";
+  const p=P();
+  t=t.replace(/\[\[\s*(BOOKED|WALKED)\s*\]\]/gi,"").replace(/\[\[[A-Za-z]*\]?$/,"").replace(new RegExp("^\\s*\\**("+p.name+"|"+p.first+"|Buyer)\\**\\s*:\\s*","i"),"");
+  return {t:t.trim(),o};
+}
+async function send(){
+  const box=$("#say"),text=box.value.trim();
+  if(!text||busy||S.outcome||S.done)return;
+  if(aiState!=="on"){status(aiState==="off"?"The AI buyer is off on this page. Scripts and the flow drill still work.":"Still connecting to Claude. Send again in a moment.");return}
+  if(S.sample||!S.active)startRun();
+  S.turns.push({r:"rep",t:text});box.value="";$("#live").textContent="";
+  renderLog();askBuyer();
+}
+async function askBuyer(){
+  if(busy||!sample)return;
+  busy=true;status("");updateComposer();
+  const log=$("#log"),wrap=document.createElement("div");
+  wrap.innerHTML=msgHTML("buyer","…");const bub=wrap.firstChild;log.appendChild(bub);log.scrollTop=log.scrollHeight;
+  const tx=bub.querySelector(".tx");
+  const msgs=[{role:"user",content:buyerRules()},...S.turns.map(t=>t.r==="rep"?{role:"user",content:"Rep: "+t.t}:{role:"assistant",content:t.t})];
+  const my=ctl=new AbortController();
+  try{
+    const {text}=await sample(msgs,{modelTier:"quick",cache:false,signal:my.signal,onText:({text})=>{tx.textContent=clean(text).t||"…";log.scrollTop=log.scrollHeight}});
+    const c=clean(text);
+    S.turns.push({r:"buyer",t:c.t||"…"});
+    if(c.o)S.outcome=c.o;
+    busy=false;renderLog();
+    if(S.voice&&tts){const spoken=c.t.replace(/\*[^*]+\*/g,"").trim();if(spoken)tts.speak(spoken.slice(0,1900),{voice:P().voice}).catch(()=>{})}
+  }catch(e){
+    busy=false;bub.remove();
+    if(e&&e.code!=="cancelled")status(errMsg(e),aiState==="on");
+    updateComposer();
+  }finally{if(ctl===my)ctl=null}
+}
+function playbookText(){
+  return ["TAGLINE, three lines, always in this order: Every coach, every tool. Every player, every detail. Entire team, one platform. (High schools say “Entire program”; clubs and travel organizations say “Entire club”.)",
+  "THE THREE DRIVERS OF PURCHASE, in this order, given at least half the conversation:",
+  ...DRIVERS.map(d=>d.n+". "+d.line.join(", ")+": “"+d.title+"” "+d.sent+" "+d.proof),
+  "OPENERS: hook in about ten seconds with a role-specific question, for example: "+OPEN.slice(0,3).map(o=>"“"+o.t.replace(/\s*\[[^\]]*\]\s*/g," ")+"”").join(" "),
+  "DISCOVERY QUESTIONS: "+DISC.map(d=>d.q).join(" "),
+  "BOOTH DEMO, about five minutes, in this order (at a booth with no screen, the rep describes what they show in [brackets]):",
+  ...DEMO.map((s,i)=>(i+1)+". "+s.t+": "+s.say+" Ask: "+s.ask),
+  "CLOSE: "+CLOSE.say+" The QR code opens atn.coach/abca.",
+  "APPROVED OBJECTION ANSWERS:",
+  ...OBJ.map(o=>"“"+o.q+"” → "+o.a),
+  "GUARDRAILS (say / never):",
+  ...GUARD.map(g=>"Say "+g.say+". Never: "+g.avoid+"."),
+  "APPROVED NUMBERS, the only figures a rep may quote: "+NUMS.map(n=>n.n+" "+n.l).join("; ")+"."].join("\n");
+}
+function coachPrompt(turns){
+  const p=P();
+  return `You coach sales reps for VeloUniversity (VeloU), a team management platform for baseball programs. Score this practice booth conversation between a VeloU rep and a buyer played by an AI. Be specific, direct and fair, like a good pitching coach reviewing a bullpen, and quote the rep's actual words.
+
+THE PLAYBOOK
+${playbookText()}
+
+THIS RUN
+Buyer: ${p.name}, ${p.role.toLowerCase()} at ${p.org}. Difficulty: ${DIFFS[S.diff].label}.
+Outcome: ${S.outcome==="booked"?"the buyer agreed to book a demo":S.outcome==="walked"?"the buyer walked away":"the rep ended the run before the buyer decided"}.
+
+TRANSCRIPT
+${turns.map(t=>(t.r==="rep"?"REP: ":"BUYER: ")+t.t).join("\n")}
+
+SCORE six skills from 1 (missing) to 5 (excellent). Score only what happened; a skill the rep never reached scores 1 or 2.
+- opener: a hook in about ten seconds, a question or sharp line tied to the buyer's role
+- discovery: asked about their devices and data, staff, roster and how lifting is adjusted today; listened and used the answers
+- drivers: led with the three drivers of purchase, in order and in the approved words, tied to this buyer's pain
+- demo: followed the booth flow, slowed down on the throwing week, showed rather than told
+- objections: acknowledged, answered with the approved answer, then moved forward
+- close: asked for the demo booking or the QR scan with a clear next step
+
+GUARDRAILS: list every rep line that broke a guardrail: injury or medical claims, promising velocity or mph, saying it syncs live or that a named device brand is connected, formulas, score scales or flag lines, any price, real athletes, readiness, check-in or game-day settings presented as tested science, any number not on the approved list, invented customers or testimonials. Use an empty list if there are none. Never flag the buyer's words.
+
+Reply with only this JSON:
+{"headline":"one-sentence verdict","axes":{"opener":{"score":3,"note":"under 25 words"},"discovery":{"score":3,"note":""},"drivers":{"score":3,"note":""},"demo":{"score":3,"note":""},"objections":{"score":3,"note":""},"close":{"score":3,"note":""}},"violations":[{"quote":"the rep's exact words","rule":"which guardrail","fix":"the approved wording"}],"strengths":["up to 3, specific"],"rewrites":[{"said":"the rep's exact words","better":"the line to say instead","why":"under 20 words"}],"next":"the one thing to drill next, under 20 words"}
+Give up to 3 rewrites, choosing the lines that cost the most.`;
+}
+function normReport(x){
+  x=x&&typeof x==="object"?x:{};
+  const axes={};AX.forEach(([k])=>{const a=(x.axes&&x.axes[k])||{};axes[k]={score:Math.min(5,Math.max(1,Math.round(Number(a.score)||1))),note:String(a.note||"")}});
+  const arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
+  return {headline:String(x.headline||""),axes,
+    violations:arr(x.violations,8).map(v=>({quote:String(v&&v.quote||""),rule:String(v&&v.rule||""),fix:String(v&&v.fix||"")})),
+    strengths:arr(x.strengths,4).map(String),
+    rewrites:arr(x.rewrites,4).map(r=>({said:String(r&&r.said||""),better:String(r&&r.better||""),why:String(r&&r.why||"")})),
+    next:String(x.next||"")};
+}
+async function coach(){
+  if(busy||!sample||S.sample||S.done)return;
+  const turns=S.turns.slice();if(!turns.some(t=>t.r==="buyer"))return;
+  try{dict&&dict.stop().catch(()=>{})}catch(e){}
+  busy=true;status("");updateComposer();$("#scbusy").hidden=false;
+  if(innerWidth<=900)$("#score").scrollIntoView({behavior:"smooth",block:"start"});
+  const my=ctl=new AbortController();
+  try{
+    const rep=normReport(await sample.json(coachPrompt(turns),{modelTier:"complex",signal:my.signal}));
+    const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:Date.now(),p:S.pid,d:S.diff,o:S.outcome||"ended",s:overall(rep),v:rep.violations.length,turns,report:rep};
+    S.report=rep;S.meta={p:run.p,d:run.d,o:run.o,at:run.at,s:run.s};S.done=true;S.active=false;anim=true;
+    busy=false;renderReport();renderLog();renderSetup();saveRun(run);
+  }catch(e){
+    busy=false;if(e&&e.code!=="cancelled")status(errMsg(e));updateComposer();
+  }finally{$("#scbusy").hidden=true;if(ctl===my)ctl=null}
+}
+
+/* ---------- Scorecard ---------- */
+function renderReport(){
+  const r=S.report,m=S.meta||{},p=PERSONAS.find(x=>x.id===m.p);
+  $("#scmeta").textContent=!r?"":m.sample?"Sample, from the run on the left":(p?p.name:"Buyer")+", "+((DIFFS[m.d]||{}).label||"")+", "+fmtDate(m.at);
+  $("#scnum").innerHTML=(r?overall(r):"–")+"<small>out of 100</small>";
+  const oc=m.sample?["mute","Sample"]:(OUT[m.o]||OUT.ended);
+  const out=$("#scout");out.className="chip "+oc[0];out.textContent=r?oc[1]:"No run yet";
+  $("#schead").textContent=r?r.headline:"";
+  $("#scbody").innerHTML=!r?`<p class="hint">Finish a run and your scorecard lands here.</p>`:
+    `<div>${AX.map(([k,l])=>`<div class="ax"><b>${l}</b><span class="pips" role="img" aria-label="${r.axes[k].score} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r.axes[k].score?"f":""}"></i>`).join("")}</span><p>${esc(r.axes[k].note)}</p></div>`).join("")}</div>`+
+    `<div class="blk"><h3>Guardrails</h3>${r.violations.length?r.violations.map(v=>`<div class="flag"><b>${esc(v.rule)}</b><div class="q">You said: “${esc(v.quote)}”</div><div>Say instead: ${esc(v.fix)}</div></div>`).join(""):`<p class="okline">No guardrail breaks.</p>`}</div>`+
+    (r.rewrites.length?`<div class="blk"><h3>Say it this way</h3>${r.rewrites.map(w=>`<div class="rw"><div class="said">You said: “${esc(w.said)}”</div><div class="better">“${esc(w.better)}”</div><div class="why">${esc(w.why)}</div></div>`).join("")}</div>`:"")+
+    (r.strengths.length?`<div class="blk"><h3>Keep doing</h3><ul>${r.strengths.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`:"")+
+    (r.next?`<div class="blk"><h3>Next rep</h3><p>${esc(r.next)}</p></div>`:"")+
+    `<div class="row blk"><button class="btn red" id="runback">Run it back</button><button class="btn" id="drillit">Drill the weak spot</button></div>`;
+  drawHex();
+}
+const svg=$("#hex");
+function drawHex(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const r=S.report,cx=W/2,cy=H/2,mx=W<420?70:92,R=Math.max(40,Math.min(W/2-mx,H/2-30));
+  const pt=(i,k)=>{const a=(-90+i*60)*Math.PI/180;return [cx+Math.cos(a)*R*k,cy+Math.sin(a)*R*k]};
+  const poly=k=>AX.map((_,i)=>pt(i,k).map(v=>v.toFixed(1)).join(",")).join(" ");
+  let g="";
+  for(let k=1;k<=5;k++)g+=`<polygon points="${poly(k/5)}" class="ring${k===5?" outer":""}"/>`;
+  AX.forEach((_,i)=>{const [x,y]=pt(i,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="spoke"/>`});
+  if(r){
+    const pts=AX.map(([k],i)=>pt(i,r.axes[k].score/5).map(v=>v.toFixed(1)).join(",")).join(" ");
+    g+=`<g class="fill${anim?" anim":""}" style="transform-origin:${cx}px ${cy}px"><polygon points="${pts}"/>${AX.map(([k],i)=>{const [x,y]=pt(i,r.axes[k].score/5);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="dot"/>`}).join("")}</g>`;
+    anim=false;
+  }
+  AX.forEach(([k,l],i)=>{const [x,y]=pt(i,1),c=Math.cos((-90+i*60)*Math.PI/180),mid=Math.abs(c)<.1;
+    const anchor=mid?"middle":c>0?"start":"end",dx=mid?0:c>0?10:-10,dy=i===0?-12:i===3?24:5;
+    g+=`<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" class="lab">${esc(W<420&&l==="Demo flow"?"Demo":l)} <tspan class="sv">${r?r.axes[k].score:"–"}</tspan></text>`});
+  svg.innerHTML=g;
+}
+const hexRO=new ResizeObserver(()=>drawHex());hexRO.observe(svg);
+
+/* ---------- Drill ---------- */
+function renderDrill(){
+  const deck=DECKS[S.deck],n=deck.cards.length;if(S.di>=n)S.di=0;
+  const c=deck.cards[S.di],rt=rates[S.deck]||{};
+  $("#deck").innerHTML=Object.entries(DECKS).map(([k,d])=>`<button data-deck="${k}" aria-pressed="${k===S.deck}">${d.label}</button>`).join("");
+  const nailed=Object.values(rt).filter(v=>v==="n").length;
+  $("#dnum").textContent="Card "+(S.di+1)+" of "+n;
+  $("#dprog").textContent=nailed+" of "+n+" nailed";
+  $("#dots").innerHTML=deck.cards.map((_,i)=>`<button data-di="${i}" class="${rt[i]||""}${i===S.di?" cur":""}" aria-label="Card ${i+1}">${i+1}</button>`).join("");
+  $("#dcue").textContent=c.cue;$("#dline").innerHTML=fmt(c.line);
+  $("#dans").hidden=!S.revealed;$("#dreveal").hidden=S.revealed;
+  $("#dcheck").hidden=!(sample&&aiState==="on");
+  $$("[data-rate]").forEach(b=>b.setAttribute("aria-pressed",rt[S.di]===b.dataset.rate));
+}
+function goCard(i){const n=DECKS[S.deck].cards.length;S.di=(i+n)%n;S.revealed=false;$("#datt").value="";$("#dfb").textContent="";$("#dlive").textContent="";renderDrill()}
+async function checkLine(){
+  const att=$("#datt").value.trim(),fb=$("#dfb"),c=DECKS[S.deck].cards[S.di];
+  if(!att){fb.textContent="Type or speak your attempt first, then check it.";return}
+  if(!sample)return;
+  fb.textContent="Checking…";
+  try{
+    const r=await sample.json(`You coach sales reps for VeloUniversity, a team management platform for baseball programs. A rep is drilling a line from memory. Compare their attempt with the approved script. Meaning matters more than exact words, but the approved phrases (tagline, driver titles, guardrail wording) should survive, and any claim the script avoids (injury prevention, velocity promises, live device sync, prices, formulas) counts as a miss.
+
+SITUATION: ${c.cue}
+APPROVED SCRIPT: ${c.line}
+REP'S ATTEMPT: ${att}
+
+Reply with only JSON: {"score":4,"kept":"what they got right, under 20 words","missed":"what they left out or changed, under 25 words","tip":"one short coaching tip"}`,{modelTier:"quick"});
+    const s=Math.min(5,Math.max(1,Math.round(Number(r&&r.score)||1)));
+    fb.innerHTML=`<p><b>${s} of 5.</b> ${esc(r&&r.kept)}</p><p class="hint">Missed: ${esc(r&&r.missed)}</p><p>${esc(r&&r.tip)}</p>`;
+  }catch(e){fb.textContent=e&&e.code==="cancelled"?"":errMsg(e)}
+}
+
+/* ---------- Scores ---------- */
+function renderScores(){
+  const mine=myRuns.slice().sort((a,b)=>(b.at||0)-(a.at||0)),n=mine.length;
+  const avg=n?Math.round(mine.reduce((s,r)=>s+(Number(r.s)||0),0)/n):0,best=n?Math.max(...mine.map(r=>Number(r.s)||0)):0,booked=mine.filter(r=>r.o==="booked").length;
+  $("#mystats").innerHTML=`<div class="lead"><b>${n?avg:"–"}</b><span>average score</span></div><div><b>${n?best:"–"}</b><span>best run</span></div><div><b>${n}</b><span>runs</span></div><div><b>${n?Math.round(booked/n*100)+"%":"–"}</b><span>booked a demo</span></div>`;
+  const last=mine.slice(0,12).reverse();
+  $("#trend").innerHTML=last.map(r=>`<div style="height:${Math.max(2,Number(r.s)||0)}%"><span>${Number(r.s)||0}</span></div>`).join("");
+  $("#trend").hidden=!last.length;
+  $("#mytable").innerHTML=n?mine.map((r,i)=>{const p=PERSONAS.find(x=>x.id===r.p),o=OUT[r.o]||OUT.ended;
+    return `<tr><td data-l="When">${esc(fmtDate(r.at))}</td><td data-l="Buyer">${esc(p?p.name:"Buyer")}</td><td data-l="Level">${esc((DIFFS[r.d]||{}).label||"")}</td><td data-l="Result"><span class="chip ${o[0]}">${o[1]}</span></td><td class="n" data-l="Score">${Number(r.s)||0}</td><td class="n" data-l="Flags">${Number(r.v)||0}</td><td data-l="">${r.report?`<button class="btn" data-open="${i}">Open</button>`:""}</td></tr>`}).join("")
+    :`<tr><td colspan="7" class="empty">No runs yet. Go to Practice, run a conversation and press “End and get coached”.</td></tr>`;
+  renderTeam();
+}
+let teamSeq=0;
+async function renderTeam(){
+  const el=$("#team"),seq=++teamSeq;
+  if(!db||!uid){el.innerHTML=`<p class="empty">The team board appears when this page is open in Claude and shared with your team.</p>`;return}
+  const rows=team.map(t=>{const runs=Array.isArray(t.runs)?t.runs.slice(0,200):[],n=runs.length,sc=runs.map(r=>Number(r&&r.s)||0);
+    return {id:t.id,n,avg:n?Math.round(sc.reduce((a,b)=>a+b,0)/n):0,best:n?Math.max(...sc):0,bk:n?Math.round(runs.filter(r=>r&&r.o==="booked").length/n*100):0,last:n?Math.max(...runs.map(r=>Number(r&&r.at)||0)):0}}).filter(r=>r.n).sort((a,b)=>b.avg-a.avg);
+  if(!rows.length){el.innerHTML=`<p class="empty">No runs on the board yet. Finish a coached run and yours is first.</p>`;return}
+  let ps={};try{ps=(await user.profiles(rows.map(r=>r.id)))||{}}catch(e){}
+  if(seq!==teamSeq)return;
+  el.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Rep</th><th class="n">Runs</th><th class="n">Average</th><th class="n">Best</th><th class="n">Booked</th><th>Last run</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Rep">${esc((ps[r.id]&&ps[r.id].name)||"A teammate")}${r.id===uid?' <span class="you">you</span>':""}</td><td class="n" data-l="Runs">${r.n}</td><td class="n" data-l="Average">${r.avg}</td><td class="n" data-l="Best">${r.best}</td><td class="n" data-l="Booked">${r.bk}%</td><td data-l="Last run">${esc(fmtDate(r.last))}</td></tr>`).join("")}</tbody></table></div>`;
+}
+const summ=r=>({at:r.at,p:r.p,d:r.d,o:r.o,s:r.s,v:r.v});
+async function saveRun(run){
+  myRuns=[run,...myRuns.filter(r=>r.id!==run.id)].slice(0,60);
+  LS.set("vsb.runs",myRuns.slice(0,25));
+  renderScores();
+  if(!db||!uid)return;
+  try{await db.collection("data/users/"+uid).doc(run.id).set(run)}catch(e){}
+  try{await db.doc("reps/"+uid).set({runs:myRuns.map(summ),updated:Date.now()});$("#teamnote").textContent=""}
+  catch(e){$("#teamnote").textContent="Your scores couldn't post to the team board. Ask the page owner for Contributor access."}
+}
+
+/* ---------- Capabilities ---------- */
+function aiOff(){aiState="off";$("#aioff").hidden=false;$("#dcheck").hidden=true;updateComposer()}
+async function initCaps(){
+  const C=window.claude;
+  if(!C||!C.use){aiOff();renderScores();return}
+  C.use("sample").then(s=>{sample=s;if(s){aiState="on";updateComposer();renderDrill()}else aiOff()}).catch(aiOff);
+  C.use("tts").then(t=>{if(!t)return;tts=t;$("#vowrap").hidden=false}).catch(()=>{});
+  C.use("dictation").then(d=>{
+    if(!d)return;dict=d;$$(".mic").forEach(b=>b.hidden=false);
+    d.onPartial(({text})=>{const l=dictTarget&&dictTarget.id==="datt"?$("#dlive"):$("#live");l.textContent=text?"Hearing: "+text:""});
+    d.onFinal(({text})=>{if(!dictTarget||!text)return;dictTarget.value=(dictTarget.value.trim()+" "+text).trim();$("#live").textContent="";$("#dlive").textContent=""});
+    d.onState(({state})=>{$$(".mic").forEach(b=>b.classList.toggle("on",state==="listening"&&dictTarget&&b.dataset.for===dictTarget.id))});
+  }).catch(()=>{});
+  try{
+    [db,user]=await Promise.all([C.use("db").catch(()=>null),C.use("user").catch(()=>null)]);
+    if(user)uid=await user.id().catch(()=>null);
+    if(db&&uid){
+      try{const snap=await db.collection("data/users/"+uid).orderBy("at","desc").limit(40).get();
+        const got=snap.docs.map(d=>d.data()).filter(r=>r&&r.id&&r.report);const ids=new Set(got.map(r=>r.id));
+        myRuns=[...got,...myRuns.filter(r=>!ids.has(r.id))].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,60)}catch(e){}
+      const tm=setTimeout(()=>{$("#teamnote").textContent="The team board can't be reached yet."},10000);
+      db.collection("reps").onSnapshot(s=>{clearTimeout(tm);if(!s.metadata.fromCache)$("#teamnote").textContent="";team=s.docs.map(d=>({id:d.id,...(d.data()||{})}));renderTeam()},()=>{clearTimeout(tm);$("#teamnote").textContent="The team board isn't available right now."});
+    }
+  }catch(e){}
+  renderScores();
+}
+function micClick(b){
+  if(!dict)return;
+  if(b.classList.contains("on")){dict.stop().catch(()=>{});return}
+  try{if(tts){const s=tts.stop();if(s&&s.catch)s.catch(()=>{})}}catch(e){}
+  dictTarget=document.getElementById(b.dataset.for);
+  dict.start().catch(e=>{if(e&&e.code==="not_granted"){dict=null;$$(".mic").forEach(x=>x.hidden=true)}});
+}
+
+/* ---------- Routing and events ---------- */
+const VIEWS=["practice","scripts","drill","scores"];
+function route(){
+  const h=location.hash.slice(1),prev=S.view;S.view=VIEWS.includes(h)?h:"practice";if(prev!==S.view)scrollTo(0,0);
+  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+S.view));
+  $$("nav a").forEach(a=>a.getAttribute("href")==="#"+S.view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(S.view==="practice")drawHex();
+  if(S.view==="scores")renderScores();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.p&&!(S.active&&!S.done)){S.pid=d.p;S.sample=false;S.turns=[];S.outcome=null;S.done=false;S.active=false;status("");renderSetup();renderLog();return}
+  if(d.d&&!(S.active&&!S.done)){S.diff=d.d;renderSetup();return}
+  if(d.seg){S.seg=d.seg;renderTagline();return}
+  if(d.go){const t=document.getElementById(d.go);t&&t.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(d.copy!=null){const t=COPYS[+d.copy];try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)},()=>{b.textContent="Select the text to copy"})}catch(x){b.textContent="Select the text to copy"}return}
+  if(d.deck){S.deck=d.deck;goCard(0);return}
+  if(d.di!=null){goCard(+d.di);return}
+  if(d.rate){(rates[S.deck]=rates[S.deck]||{})[S.di]=d.rate;LS.set("vsb.drill",rates);renderDrill();return}
+  if(d.open!=null){const r=myRuns.slice().sort((a,x)=>(x.at||0)-(a.at||0))[+d.open];if(r&&r.report){S.report=normReport(r.report);S.meta={p:r.p,d:r.d,o:r.o,at:r.at};anim=true;location.hash="practice";renderReport()}return}
+  if(d.for){micClick(b);return}
+  switch(b.id){
+    case "send":send();break;
+    case "newrun":startRun();$("#say").focus();break;
+    case "coachbtn":coach();break;
+    case "retry":askBuyer();break;
+    case "stopcoach":if(ctl)ctl.abort();break;
+    case "runback":startRun();$("#say").focus();$("#log").scrollIntoView({behavior:"smooth",block:"center"});break;
+    case "drillit":{const r=S.report;if(!r)break;const w=AX.reduce((m,[k])=>r.axes[k].score<r.axes[m].score?k:m,"opener");
+      if(w==="objections"){S.deck="obj";S.di=0}else{S.deck="flow";S.di={opener:0,discovery:1,drivers:2,demo:6,close:FLOW.length-1}[w]||0}
+      S.revealed=false;renderDrill();location.hash="drill";break}
+    case "dreveal":S.revealed=true;renderDrill();break;
+    case "dprev":goCard(S.di-1);break;
+    case "dnext":goCard(S.di+1);break;
+    case "dcheck":checkLine();break;
+  }
+});
+$("#say").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$("#vo").addEventListener("change",e=>{S.voice=e.target.checked;if(!S.voice&&tts){try{const s=tts.stop();if(s&&s.catch)s.catch(()=>{})}catch(x){}}});
+document.addEventListener("keydown",e=>{
+  if(S.view!=="drill"||/TEXTAREA|INPUT/.test(e.target.tagName))return;
+  if(e.key==="ArrowRight")goCard(S.di+1);else if(e.key==="ArrowLeft")goCard(S.di-1);
+});
+addEventListener("hashchange",route);
+
+/* ---------- Boot ---------- */
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>({view:S.view,pid:S.pid,diff:S.diff,voice:S.voice,turns:S.turns,outcome:S.outcome,active:S.active,done:S.done,sample:S.sample,report:S.report,meta:S.meta,deck:S.deck,di:S.di,seg:S.seg}))}catch(e){}
+function start(data){
+  if(data&&typeof data==="object"&&Array.isArray(data.turns)){
+    ["pid","diff","voice","turns","outcome","active","done","sample","report","meta","deck","di","seg"].forEach(k=>{if(k in data)S[k]=data[k]});
+    if(S.report)S.report=normReport(S.report);
+  }
+  renderScripts();renderSetup();renderLog();renderReport();renderDrill();renderScores();route();initCaps();
+}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
