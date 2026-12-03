@@ -235,7 +235,7 @@ td.avoid-c{color:#FF9C94}
       <div class="card setup" id="setup">
         <div class="pgrid" id="pgrid"></div>
         <div class="row"><div class="seg" id="diff" role="group" aria-label="Difficulty"></div><div class="seg" id="modesw" role="group" aria-label="How you answer" hidden><button data-mode="talk">Talk</button><button data-mode="type">Type</button></div><label class="switch" id="vowrap" hidden><input type="checkbox" id="vo"> Buyer speaks aloud</label></div>
-        <p class="hint" id="novoice" hidden>Talking needs Chrome, Edge or the Claude desktop app. On a phone, tap the microphone key on your keyboard to speak into the text box.</p>
+        <p class="hint" id="novoice" hidden>To talk on a phone: tap the text box below, tap the microphone key on your keyboard, speak, then press Send. Hands-free Talk mode needs Chrome, Edge or the Claude desktop app on a computer.</p>
         <p class="hint" id="pdesc"></p>
       </div>
       <div class="card arena">
@@ -246,7 +246,7 @@ td.avoid-c{color:#FF9C94}
           <div class="talkbox" id="talkbox" hidden><button class="talk" id="talk" aria-label="Talk"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div><span id="talklbl"></span><span class="hint" id="talksub"></span></div></div>
           <div class="cin"><textarea id="say" rows="2" placeholder="Type your opener"></textarea><button class="btn mic" data-for="say" hidden aria-label="Speak your line"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn red" id="send">Send</button></div>
           <div class="live" id="live"></div>
-          <div class="hint">Enter sends. Shift+Enter starts a new line.</div>
+          <div class="hint" id="khint">Enter sends. Shift+Enter starts a new line.</div>
         </div>
       </div>
     </div>
@@ -443,11 +443,15 @@ violations:[],strengths:["Opened with a question about his staff, not the produc
 rewrites:[{said:"What are you collecting data with right now?",better:"What are you collecting with right now, and where does it all end up?",why:"Gets the spreadsheet pain on the table, so driver 1 lands harder."}],next:"Drill the throwing-week step, then the close."};
 
 /* ---------- State ---------- */
-const S={view:"practice",pid:"marcus",diff:"standard",voice:false,turns:SAMPLE_TURNS.slice(),outcome:null,active:false,done:false,sample:true,report:SAMPLE_REPORT,meta:{sample:true,p:"marcus",d:"standard"},deck:"flow",di:0,revealed:false,seg:"college",mode:null};
+const S={view:"practice",pid:"marcus",diff:"standard",voice:true,turns:SAMPLE_TURNS.slice(),outcome:null,active:false,done:false,sample:true,report:SAMPLE_REPORT,meta:{sample:true,p:"marcus",d:"standard"},deck:"flow",di:0,revealed:false,seg:"college",mode:null};
+const SS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined"?window.speechSynthesis:null;
+let ssOn=false,ssUnlocked=false;
 let talkCapture=false,speaking=false,silenceT=null,spaceHeld=false;
 let sample=null,aiState="wait",dict=null,tts=null,db=null,user=null,uid=null,busy=false,ctl=null,anim=false,dictTarget=null;
 let myRuns=LS.get("vsb.runs",[]),team=[],rates=LS.get("vsb.drill",{flow:{},obj:{}});
 const P=()=>PERSONAS.find(p=>p.id===S.pid)||PERSONAS[0];
+const touch=matchMedia("(pointer:coarse)").matches;
+const setupLocked=()=>S.active&&!S.done&&!S.sample&&S.turns.some(t=>t.r==="rep");
 const hexAv=(p,s=40)=>`<svg class="hexav" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"/><text x="20" y="25" text-anchor="middle">${esc(p.ini)}</text></svg>`;
 const fmt=t=>esc(t).replace(/\[([^\]\n]{1,240})\]/g,'<span class="act">[$1]</span>');
 const fmtDate=at=>{const d=new Date(Number(at)||0);return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+", "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
@@ -483,7 +487,7 @@ function renderSetup(){
   $("#diff").innerHTML=Object.entries(DIFFS).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===S.diff}">${d.label}</button>`).join("");
   $("#pdesc").textContent=DIFFS[S.diff].label+": "+DIFFS[S.diff].desc;
   $("#vo").checked=S.voice;
-  $("#setup").classList.toggle("locked",S.active&&!S.done);
+  $("#setup").classList.toggle("locked",setupLocked());
 }
 const msgHTML=(r,t)=>{const p=P();return r==="rep"?`<div class="msg rep"><div><div class="who">You</div><div class="tx">${fmt(t)}</div></div></div>`:`<div class="msg buyer">${hexAv(p,34)}<div><div class="who">${esc(p.first)}</div><div class="tx">${esc(t)}</div></div></div>`};
 function renderLog(){
@@ -498,16 +502,16 @@ function updateComposer(){
   $("#pcount").innerHTML=`Pitch count <b>${reps}</b>${S.sample?" (sample)":""}`;
   const locked=busy||!!S.outcome||S.done;
   $("#say").disabled=locked;$("#send").disabled=locked||aiState==="off";
-  $("#say").placeholder=S.done?"Run scored. Press New run to go again.":S.outcome?"Conversation over. Get coached.":(S.turns.length&&!S.sample?"Your next line":"Type your opener to "+P().first);
+  $("#say").placeholder=S.done?"Run scored. Press New run to go again.":S.outcome?"Conversation over. Get coached.":(S.turns.length&&!S.sample?"Your next line":(touch?"Type or dictate your opener to ":"Type your opener to ")+P().first);
   $("#coachbtn").disabled=busy||S.sample||S.done||aiState==="off"||!S.turns.some(t=>t.r==="buyer");
-  $("#setup").classList.toggle("locked",S.active&&!S.done);
+  $("#setup").classList.toggle("locked",setupLocked());
   renderTalk();
 }
 function renderTalk(){
   const on=S.mode==="talk"&&!!dict;
   $("#talkbox").hidden=!on;
   $$('.mic[data-for="say"]').forEach(b=>b.hidden=!dict||on);
-  if(tts)$("#vowrap").hidden=on;
+  if(tts||ssOn)$("#vowrap").hidden=on;
   $$("#modesw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode));
   if(!on)return;
   const p=P();let lbl,sub="On a keyboard, hold Space to talk.",dis=false;
@@ -523,7 +527,18 @@ function renderTalk(){
   b.setAttribute("aria-label",talkCapture?"Stop and send":"Talk");
   $("#talklbl").textContent=lbl;$("#talksub").textContent=sub;
 }
-function stopTTS(){try{if(tts){const s=tts.stop();if(s&&s.catch)s.catch(()=>{})}}catch(e){}}
+function stopTTS(){try{if(tts){const s=tts.stop();if(s&&s.catch)s.catch(()=>{})}}catch(e){}try{if(ssOn)SS.cancel()}catch(e){}speaking=false}
+function unlockSS(){if(!ssOn||ssUnlocked)return;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u);ssUnlocked=true}catch(e){}}
+function fallbackVoice(){if(tts||!SS)return;ssOn=true;$("#vowrap").hidden=false;$("#vo").checked=S.voice;renderTalk()}
+function speakBuyer(text){
+  const p=P(),spoken=String(text).replace(/\*[^*]+\*/g,"").trim();if(!spoken)return;
+  if(tts){tts.speak(spoken.slice(0,1900),{voice:p.voice}).catch(()=>{});return}
+  if(!ssOn)return;
+  try{SS.cancel();const u=new SpeechSynthesisUtterance(spoken),vs=SS.getVoices().filter(v=>/^en/i.test(v.lang)),
+    pick=vs.find(v=>/en.US/i.test(v.lang)&&v.localService)||vs.find(v=>/en.US/i.test(v.lang))||vs[0];
+    if(pick)u.voice=pick;u.rate=1.03;u.pitch=[1,1.12,.9,.95,1.06,1][PERSONAS.indexOf(p)]||1;
+    u.onstart=()=>{speaking=true;renderTalk()};u.onend=u.onerror=()=>{speaking=false;renderTalk()};SS.speak(u)}catch(e){}
+}
 function talkClick(){
   if(!dict)return;
   if(talkCapture){finishTalk();return}
@@ -593,6 +608,7 @@ function clean(t){
   return {t:t.trim(),o};
 }
 async function send(){
+  unlockSS();
   const box=$("#say"),text=box.value.trim();
   if(!text||busy||S.outcome||S.done)return;
   if(aiState!=="on"){status(aiState==="off"?"The AI buyer is off on this page. Scripts and the flow drill still work.":"Still connecting to Claude. Send again in a moment.");return}
@@ -614,7 +630,7 @@ async function askBuyer(){
     S.turns.push({r:"buyer",t:c.t||"…"});
     if(c.o)S.outcome=c.o;
     busy=false;renderLog();
-    if((S.voice||S.mode==="talk")&&tts){const spoken=c.t.replace(/\*[^*]+\*/g,"").trim();if(spoken)tts.speak(spoken.slice(0,1900),{voice:P().voice}).catch(()=>{})}
+    if(S.voice||S.mode==="talk")speakBuyer(c.t);
   }catch(e){
     busy=false;bub.remove();
     if(e&&e.code!=="cancelled")status(errMsg(e),aiState==="on");
@@ -710,10 +726,13 @@ function renderReport(){
     `<div class="row blk"><button class="btn red" id="runback">Run it back</button><button class="btn" id="drillit">Drill the weak spot</button></div>`;
   drawHex();
 }
-const svg=$("#hex");
+const svg=$("#hex"),mctx=document.createElement("canvas").getContext("2d");
 function drawHex(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const r=S.report,cx=W/2,cy=H/2,mx=W<420?70:92,R=Math.max(40,Math.min(W/2-mx,H/2-30));
+  const r=S.report,cx=W/2,cy=H/2,two=W<480,lab=l=>two&&l==="Demo flow"?"Demo":l;
+  mctx.font="650 14px Archivo, system-ui, sans-serif";
+  const tw=Math.max(...AX.filter((_,i)=>i%3).map(([,l])=>mctx.measureText(two?lab(l):lab(l)+" 5").width));
+  const R=Math.max(36,Math.min((W/2-20-tw)/0.866,H/2-32));
   const pt=(i,k)=>{const a=(-90+i*60)*Math.PI/180;return [cx+Math.cos(a)*R*k,cy+Math.sin(a)*R*k]};
   const poly=k=>AX.map((_,i)=>pt(i,k).map(v=>v.toFixed(1)).join(",")).join(" ");
   let g="";
@@ -725,11 +744,13 @@ function drawHex(){
     anim=false;
   }
   AX.forEach(([k,l],i)=>{const [x,y]=pt(i,1),c=Math.cos((-90+i*60)*Math.PI/180),mid=Math.abs(c)<.1;
-    const anchor=mid?"middle":c>0?"start":"end",dx=mid?0:c>0?10:-10,dy=i===0?-12:i===3?24:5;
-    g+=`<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" class="lab">${esc(W<420&&l==="Demo flow"?"Demo":l)} <tspan class="sv">${r?r.axes[k].score:"–"}</tspan></text>`});
+    const anchor=mid?"middle":c>0?"start":"end",dx=mid?0:c>0?10:-10,dy=i===0?-12:i===3?24:5,sc=r?r.axes[k].score:"–",X=(x+dx).toFixed(1);
+    g+=(two&&!mid)?`<text x="${X}" y="${(y-4).toFixed(1)}" text-anchor="${anchor}" class="lab">${esc(lab(l))}<tspan x="${X}" dy="17" class="sv">${sc}</tspan></text>`
+      :`<text x="${X}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" class="lab">${esc(lab(l))} <tspan class="sv">${sc}</tspan></text>`});
   svg.innerHTML=g;
 }
 const hexRO=new ResizeObserver(()=>drawHex());hexRO.observe(svg);
+try{document.fonts&&document.fonts.ready.then(()=>drawHex())}catch(e){}
 
 /* ---------- Drill ---------- */
 function renderDrill(){
@@ -804,9 +825,9 @@ function voiceOff(){S.mode="type";$("#modesw").hidden=true;$("#novoice").hidden=
 function aiOff(){aiState="off";$("#aioff").hidden=false;$("#dcheck").hidden=true;updateComposer()}
 async function initCaps(){
   const C=window.claude;
-  if(!C||!C.use){aiOff();voiceOff();renderScores();return}
+  if(!C||!C.use){aiOff();voiceOff();fallbackVoice();renderScores();return}
   C.use("sample").then(s=>{sample=s;if(s){aiState="on";updateComposer();renderDrill()}else aiOff()}).catch(aiOff);
-  C.use("tts").then(t=>{if(!t)return;tts=t;$("#vowrap").hidden=false;try{t.onState(({state})=>{speaking=state==="speaking";renderTalk()})}catch(e){}renderTalk()}).catch(()=>{});
+  C.use("tts").then(t=>{if(!t){fallbackVoice();return}tts=t;$("#vowrap").hidden=false;try{t.onState(({state})=>{speaking=state==="speaking";renderTalk()})}catch(e){}renderTalk()}).catch(fallbackVoice);
   C.use("dictation").then(d=>{
     if(!d){voiceOff();return}
     dict=d;$$(".mic").forEach(b=>b.hidden=false);$("#modesw").hidden=false;
@@ -848,8 +869,8 @@ function route(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.p&&!(S.active&&!S.done)){S.pid=d.p;S.sample=false;S.turns=[];S.outcome=null;S.done=false;S.active=false;status("");renderSetup();renderLog();return}
-  if(d.d&&!(S.active&&!S.done)){S.diff=d.d;renderSetup();return}
+  if(d.p&&!setupLocked()){S.pid=d.p;S.sample=false;S.turns=[];S.outcome=null;S.done=false;S.active=false;status("");renderSetup();renderLog();return}
+  if(d.d&&!setupLocked()){S.diff=d.d;renderSetup();return}
   if(d.seg){S.seg=d.seg;renderTagline();return}
   if(d.go){const t=document.getElementById(d.go);t&&t.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(d.copy!=null){const t=COPYS[+d.copy];try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)},()=>{b.textContent="Select the text to copy"})}catch(x){b.textContent="Select the text to copy"}return}
@@ -877,7 +898,7 @@ document.addEventListener("click",e=>{
   }
 });
 $("#say").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
-$("#vo").addEventListener("change",e=>{S.voice=e.target.checked;if(!S.voice&&tts){try{const s=tts.stop();if(s&&s.catch)s.catch(()=>{})}catch(x){}}});
+$("#vo").addEventListener("change",e=>{S.voice=e.target.checked;if(S.voice)unlockSS();else stopTTS()});
 document.addEventListener("keydown",e=>{
   if(S.view==="practice"&&S.mode==="talk"&&dict&&e.code==="Space"&&!e.repeat&&!/TEXTAREA|INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();if(!talkCapture){spaceHeld=true;talkClick()}return}
   if(S.view!=="drill"||/TEXTAREA|INPUT/.test(e.target.tagName))return;
@@ -889,6 +910,7 @@ addEventListener("hashchange",route);
 /* ---------- Boot ---------- */
 const hot=window.claude&&window.claude.hot;
 try{hot&&hot.snapshot&&hot.snapshot(()=>({view:S.view,pid:S.pid,diff:S.diff,voice:S.voice,turns:S.turns,outcome:S.outcome,active:S.active,done:S.done,sample:S.sample,report:S.report,meta:S.meta,deck:S.deck,di:S.di,seg:S.seg,mode:S.mode}))}catch(e){}
+if(touch)$("#khint").textContent="To talk, tap the microphone key on your keyboard, then press Send.";
 function start(data){
   if(data&&typeof data==="object"&&Array.isArray(data.turns)){
     ["pid","diff","voice","turns","outcome","active","done","sample","report","meta","deck","di","seg","mode"].forEach(k=>{if(k in data)S[k]=data[k]});
