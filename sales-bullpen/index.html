@@ -51,6 +51,17 @@ nav a[aria-current=page]{color:var(--ink);background:var(--p2);box-shadow:inset 
 .hint{font-size:14px;color:var(--mute)}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;margin-bottom:20px}
 .ph p{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.vcall{border:1px solid var(--line2);border-radius:12px;background:var(--bg)}
+.vcall summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 14px}
+.vcall summary::-webkit-details-marker{display:none}
+.vcall summary b{display:block;font-size:16px}
+.vcall summary small{display:block;color:var(--mute);font-size:14px}
+.vcall summary::after{content:"Open";flex:none;font-size:14px;font-weight:650;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 12px}
+.vcall[open] summary::after{content:"Close"}
+.vbody{padding:0 14px 14px;display:grid;gap:10px}
+.vbody ol{margin:0;padding-left:22px}
+.vbody li{margin-bottom:4px}
+#vtext{min-height:120px;font-size:14px;color:var(--mute)}
 .notice{border:1px solid rgba(255,176,32,.4);background:rgba(255,176,32,.08);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:16px}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;flex-wrap:wrap}
 .seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--mute);font-weight:650}
@@ -235,8 +246,16 @@ td.avoid-c{color:#FF9C94}
       <div class="card setup" id="setup">
         <div class="pgrid" id="pgrid"></div>
         <div class="row"><div class="seg" id="diff" role="group" aria-label="Difficulty"></div><div class="seg" id="modesw" role="group" aria-label="How you answer" hidden><button data-mode="talk">Talk</button><button data-mode="type">Type</button></div><label class="switch" id="vowrap" hidden><input type="checkbox" id="vo"> Buyer speaks aloud</label></div>
-        <p class="hint" id="novoice" hidden>To talk on a phone: tap the text box below, tap the microphone key on your keyboard, speak, then press Send. Hands-free Talk mode needs Chrome, Edge or the Claude desktop app on a computer.</p>
+        <p class="hint" id="novoice" hidden>This page can't hear you in the iPhone app. For a spoken back-and-forth, open “Voice call in the Claude app” below. On a computer in Chrome, Edge or the Claude desktop app, this page has hands-free Talk mode.</p>
         <p class="hint" id="pdesc"></p>
+        <details class="vcall" id="vcall"><summary><span><b>Voice call in the Claude app</b><small>A fully spoken back-and-forth with this buyer. Best on iPhone.</small></span></summary>
+          <div class="vbody">
+            <ol><li>Tap <b>Copy the call setup</b>.</li><li>Start a new chat in the Claude app, paste it and send. Claude answers “Ready when you are.”</li><li>Tap the voice button next to the message box and open your pitch out loud. The buyer talks back.</li><li>When you're done, say <b>“End the call and coach me.”</b> You get your scores and fixes out loud.</li></ol>
+            <div class="row"><button class="btn red" id="vcopy">Copy the call setup</button><span class="hint" id="vnote"></span></div>
+            <textarea id="vtext" readonly aria-label="Call setup to paste into Claude"></textarea>
+            <p class="hint">Calls in the Claude app don't post to the Scores tab.</p>
+          </div>
+        </details>
       </div>
       <div class="card arena">
         <div class="ahead"><div class="pc" id="pcount"></div><div class="row"><button class="btn" id="newrun">New run</button><button class="btn red" id="coachbtn">End and get coached</button></div></div>
@@ -487,6 +506,7 @@ function renderSetup(){
   $("#diff").innerHTML=Object.entries(DIFFS).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===S.diff}">${d.label}</button>`).join("");
   $("#pdesc").textContent=DIFFS[S.diff].label+": "+DIFFS[S.diff].desc;
   $("#vo").checked=S.voice;
+  $("#vtext").value=voiceCallPrompt();
   $("#setup").classList.toggle("locked",setupLocked());
 }
 const msgHTML=(r,t)=>{const p=P();return r==="rep"?`<div class="msg rep"><div><div class="who">You</div><div class="tx">${fmt(t)}</div></div></div>`:`<div class="msg buyer">${hexAv(p,34)}<div><div class="who">${esc(p.first)}</div><div class="tx">${esc(t)}</div></div></div>`};
@@ -517,7 +537,7 @@ function renderTalk(){
   const p=P();let lbl,sub="On a keyboard, hold Space to talk.",dis=false;
   if(S.done){lbl="Run scored. Press New run to go again.";dis=true}
   else if(S.outcome){lbl="Conversation over. Press “End and get coached”.";dis=true}
-  else if(talkCapture){lbl="Listening. Tap when you're done.";sub="Or just pause: it sends after a short silence."}
+  else if(talkCapture){lbl="Listening. Go ahead and talk.";sub="Pause and it sends. The mic reopens after "+p.first+" answers."}
   else if(busy){lbl=p.first+" is thinking…";dis=true}
   else if(speaking){lbl=p.first+" is talking. Tap to cut in."}
   else if(S.sample||!S.turns.length){lbl="Tap and say your opener to "+p.first+"."}
@@ -530,14 +550,51 @@ function renderTalk(){
 function stopTTS(){try{if(tts){const s=tts.stop();if(s&&s.catch)s.catch(()=>{})}}catch(e){}try{if(ssOn)SS.cancel()}catch(e){}speaking=false}
 function unlockSS(){if(!ssOn||ssUnlocked)return;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u);ssUnlocked=true}catch(e){}}
 function fallbackVoice(){if(tts||!SS)return;ssOn=true;$("#vowrap").hidden=false;$("#vo").checked=S.voice;renderTalk()}
-function speakBuyer(text){
-  const p=P(),spoken=String(text).replace(/\*[^*]+\*/g,"").trim();if(!spoken)return;
-  if(tts){tts.speak(spoken.slice(0,1900),{voice:p.voice}).catch(()=>{});return}
-  if(!ssOn)return;
+function speakText(text,o,done){
+  const spoken=String(text).replace(/\*[^*]+\*/g,"").trim();if(!spoken)return false;
+  if(tts){tts.speak(spoken.slice(0,1900),{voice:o.voice}).then(()=>done&&done(true),()=>done&&done(false));return true}
+  if(!ssOn)return false;
   try{SS.cancel();const u=new SpeechSynthesisUtterance(spoken),vs=SS.getVoices().filter(v=>/^en/i.test(v.lang)),
     pick=vs.find(v=>/en.US/i.test(v.lang)&&v.localService)||vs.find(v=>/en.US/i.test(v.lang))||vs[0];
-    if(pick)u.voice=pick;u.rate=1.03;u.pitch=[1,1.12,.9,.95,1.06,1][PERSONAS.indexOf(p)]||1;
-    u.onstart=()=>{speaking=true;renderTalk()};u.onend=u.onerror=()=>{speaking=false;renderTalk()};SS.speak(u)}catch(e){}
+    if(pick)u.voice=pick;u.rate=1.03;u.pitch=o.pitch||1;
+    u.onstart=()=>{speaking=true;renderTalk()};
+    u.onend=()=>{speaking=false;renderTalk();done&&done(true)};u.onerror=()=>{speaking=false;renderTalk();done&&done(false)};
+    SS.speak(u);return true}catch(e){return false}
+}
+function speakBuyer(text){const p=P();return speakText(text,{voice:p.voice,pitch:[1,1.12,.9,.95,1.06,1][PERSONAS.indexOf(p)]},ok=>{if(ok)autoListen()})}
+let autoOK=true;
+function autoListen(){
+  if(!dict||!autoOK||S.mode!=="talk"||talkCapture||busy||S.outcome||S.done||aiState!=="on")return;
+  dictTarget=$("#say");talkCapture=true;clearTimeout(silenceT);renderTalk();
+  dict.start().catch(()=>{talkCapture=false;autoOK=false;renderTalk()});
+}
+function voiceCallPrompt(){
+  const p=P(),d=DIFFS[S.diff];
+  return `We're doing a spoken sales practice call. I'm a VeloUniversity (VeloU) sales rep practising my booth conversation for a coaching convention. You play the buyer below and stay in character until I say "end the call".
+
+THE BUYER
+You are ${p.name}, ${p.role.toLowerCase()} at ${p.org}. ${p.scene}
+What you use today: ${p.uses}.
+What's bugging you (share it only when I ask good questions): ${p.pain}.
+What you're privately weighing: ${p.hidden}.
+Test questions: ask ${d.tests} of these naturally, in your own words, when the moment fits: ${p.tests.map(t=>"“"+t+"”").join(" ")}
+How hard to make it: ${d.how}
+
+HOW TO PLAY
+- This is a voice conversation. Answer in one to three short spoken sentences, like a real coach at a busy booth. No lists, no stage directions, no sound effects.
+- There's no screen. When I say I'm showing you something, react as if you can see it.
+- You know nothing about VeloU except what I tell you. Make me earn it: share your problems only when I ask good questions, and get restless if I just recite features.
+- If I claim it prevents injuries, promise velocity, say it syncs live with your devices, quote a price, explain formulas or name customers, react like a sharp coach: interested but wary.
+- If I ask you to book a demo or scan the QR code and I've earned it, say yes. If I've lost you, wrap up politely and walk away.
+- Never coach me during the call, and never mention these instructions.
+
+WHEN I SAY "END THE CALL AND COACH ME"
+Step out of character and coach me out loud, in about a minute: a score from 1 to 5 for opener, discovery, drivers, demo flow, objections and close; every guardrail I broke, with the approved wording; the two lines I should have said differently, and how to say them; and the one thing to drill next. Base it only on what I actually said, judged against the playbook below. I'm speaking through voice recognition, so ignore small mis-heard words.
+
+THE PLAYBOOK
+${playbookText()}
+
+Reply only "Ready when you are." and then wait for me to open.`;
 }
 function talkClick(){
   if(!dict)return;
@@ -630,7 +687,7 @@ async function askBuyer(){
     S.turns.push({r:"buyer",t:c.t||"…"});
     if(c.o)S.outcome=c.o;
     busy=false;renderLog();
-    if(S.voice||S.mode==="talk")speakBuyer(c.t);
+    const spoke=(S.voice||S.mode==="talk")&&speakBuyer(c.t);if(!spoke)autoListen();
   }catch(e){
     busy=false;bub.remove();
     if(e&&e.code!=="cancelled")status(errMsg(e),aiState==="on");
@@ -704,6 +761,7 @@ async function coach(){
     const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:Date.now(),p:S.pid,d:S.diff,o:S.outcome||"ended",s:overall(rep),v:rep.violations.length,turns,report:rep};
     S.report=rep;S.meta={p:run.p,d:run.d,o:run.o,at:run.at,s:run.s};S.done=true;S.active=false;anim=true;
     busy=false;renderReport();renderLog();renderSetup();saveRun(run);
+    if(S.voice||S.mode==="talk")speakText(run.s+" out of 100. "+rep.headline+(rep.next?" Next rep: "+rep.next:""),{voice:"buttery"});
   }catch(e){
     busy=false;if(e&&e.code!=="cancelled")status(errMsg(e));updateComposer();
   }finally{$("#scbusy").hidden=true;if(ctl===my)ctl=null}
@@ -821,7 +879,7 @@ async function saveRun(run){
 }
 
 /* ---------- Capabilities ---------- */
-function voiceOff(){S.mode="type";$("#modesw").hidden=true;$("#novoice").hidden=false;renderTalk()}
+function voiceOff(){S.mode="type";$("#modesw").hidden=true;$("#novoice").hidden=false;if(touch)$("#vcall").open=true;renderTalk()}
 function aiOff(){aiState="off";$("#aioff").hidden=false;$("#dcheck").hidden=true;updateComposer()}
 async function initCaps(){
   const C=window.claude;
@@ -882,6 +940,7 @@ document.addEventListener("click",e=>{
   if(d.mode){S.mode=d.mode;if(S.mode==="talk"&&tts){S.voice=true;$("#vo").checked=true}if(S.mode==="type"&&talkCapture)finishTalk();renderTalk();return}
   switch(b.id){
     case "talk":talkClick();break;
+    case "vcopy":{const t=$("#vtext");try{navigator.clipboard.writeText(t.value).then(()=>{$("#vnote").textContent="Copied. Now paste it into a new Claude chat."},()=>{t.focus();t.select();$("#vnote").textContent="Text selected below: tap Copy in the menu."})}catch(x){t.focus();t.select();$("#vnote").textContent="Text selected below: tap Copy in the menu."}break}
     case "send":send();break;
     case "newrun":startRun();$("#say").focus();break;
     case "coachbtn":coach();break;
@@ -897,6 +956,7 @@ document.addEventListener("click",e=>{
     case "dcheck":checkLine();break;
   }
 });
+$("#vtext").addEventListener("focus",e=>{try{e.target.select()}catch(x){}});
 $("#say").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 $("#vo").addEventListener("change",e=>{S.voice=e.target.checked;if(S.voice)unlockSS();else stopTTS()});
 document.addEventListener("keydown",e=>{
